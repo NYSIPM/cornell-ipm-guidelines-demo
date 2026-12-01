@@ -7,7 +7,8 @@ While technically capable of eating other fruits, Mac Munchers stubbornly refuse
 
 ```{=html}
 <!-- html-table-editor -->
-<table border="1" style="border-collapse:collapse;width:100%;"><thead><tr><th>Header 1</th><th>Header 2</th></tr></thead><tbody><tr><td colspan="2">11</td></tr><tr><td>2</td><td>3</td></tr></tbody></table>
+<style data-html-table-style>.html-table-title { margin: 0 0 0.75rem; font-size: 1.35rem; line-height: 1.25; font-weight: 600; } .html-table-wrap { width: 100%; overflow-x: auto; margin: 0 0 1rem; } .html-table { width: 100%; margin: 0; border: 0; border-collapse: collapse; border-spacing: 0; } .html-table th, .html-table td { padding: 5px 6px; border: 0; border-bottom: 1px solid #d7d7d7; text-align: left; vertical-align: top; overflow-wrap: break-word; } .html-table th { font-weight: 700; vertical-align: bottom; } .html-table thead th[colspan] { text-align: center; } .html-table thead { border-bottom: 2px solid #6f6f6f; } .html-table tbody { border-bottom: 2px solid #6f6f6f; } .html-table tbody tr:nth-child(odd) td { background: #ffffff; } .html-table tbody tr:nth-child(even) td { background: #f1f1f1; } .html-table tfoot td { background: #ffffff; } .html-table .ht-left { text-align: left; } .html-table .ht-center { text-align: center; } .html-table .ht-right { text-align: right; } .html-table th button:hover { text-decoration: underline; } .html-table .html-table__footnote { border-bottom: 0; font-size: 0.875em; line-height: 1.35; color: #333; } .html-table .html-table__footnote p { margin: 0.2em 0; }</style>
+<div class="html-table-wrap"><table border="1" style="border-collapse:collapse;width:100%;"><thead><tr><th>Header 1</th><th>Header 2</th></tr></thead><tbody><tr><td colspan="2">11</td></tr><tr><td>2</td><td>3</td></tr></tbody></table></div>
 ```
 
 $$
@@ -22,7 +23,8 @@ Here is a 3rd change.
 
 ```{=html}
 <!-- html-table-editor -->
-<table style="border-collapse: collapse; width: 100%; height: 133.5px;" border="1"><colgroup><col style="width: 25%;"><col style="width: 25%;"><col style="width: 25%;"><col style="width: 25%;"></colgroup>
+<style data-html-table-style>.html-table-title { margin: 0 0 0.75rem; font-size: 1.35rem; line-height: 1.25; font-weight: 600; } .html-table-wrap { width: 100%; overflow-x: auto; margin: 0 0 1rem; } .html-table { width: 100%; margin: 0; border: 0; border-collapse: collapse; border-spacing: 0; } .html-table th, .html-table td { padding: 5px 6px; border: 0; border-bottom: 1px solid #d7d7d7; text-align: left; vertical-align: top; overflow-wrap: break-word; } .html-table th { font-weight: 700; vertical-align: bottom; } .html-table thead th[colspan] { text-align: center; } .html-table thead { border-bottom: 2px solid #6f6f6f; } .html-table tbody { border-bottom: 2px solid #6f6f6f; } .html-table tbody tr:nth-child(odd) td { background: #ffffff; } .html-table tbody tr:nth-child(even) td { background: #f1f1f1; } .html-table tfoot td { background: #ffffff; } .html-table .ht-left { text-align: left; } .html-table .ht-center { text-align: center; } .html-table .ht-right { text-align: right; } .html-table th button:hover { text-decoration: underline; } .html-table .html-table__footnote { border-bottom: 0; font-size: 0.875em; line-height: 1.35; color: #333; } .html-table .html-table__footnote p { margin: 0.2em 0; }</style>
+<div class="html-table-wrap"><table style="border-collapse: collapse; width: 100%; height: 133.5px;" border="1"><colgroup><col style="width: 25%;"><col style="width: 25%;"><col style="width: 25%;"><col style="width: 25%;"></colgroup>
 <tbody>
 <tr style="height: 33.375px;">
 <td colspan="2">1</td>
@@ -48,7 +50,7 @@ Here is a 3rd change.
 <td>3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 ```
 
 Here is a 4th change.
