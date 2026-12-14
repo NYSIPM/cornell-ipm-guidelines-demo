@@ -14,8 +14,8 @@ Pressure at nozzle \_\_\_\_\_\_\_\_psi
 
 Pressure at sprayer gauge \_\_\_\_\_\_\_\_psi
 
-
 Nozzle output
+
 Use a flow meter (obtainable from Gemplers, Spraying Systems, etc.) attached to individual nozzles OR
 Connect hoses to each of the nozzles and measure the flow from each nozzle into a calibrated jug for one minute.
 
