@@ -8,7 +8,7 @@ Videos showing calibration and nozzle selection may be found on the internet at 
 ## 4.9.1 Air Blast Sprayer Calibration (Use Clean Water)
 
 Pressure check
-Place the pressure gauge on the nozzle fitting farthest away from the pump and turn the sprayer on. If pressure is lower at the nozzle than specified, increase pressure at the regulator.           **___**
+Place the pressure gauge on the nozzle fitting farthest away from the pump and turn the sprayer on. If pressure is lower at the nozzle than specified, increase pressure at the regulator.
 
 Pressure at nozzle \_\_\_\_\_\_\_\_psi
 
