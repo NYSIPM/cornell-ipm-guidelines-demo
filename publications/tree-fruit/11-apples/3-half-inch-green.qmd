@@ -1,0 +1,6 @@
+---
+title: 3 Half-Inch Green
+order: 3
+---
+
+{{< pesticide-table title="Half-Inch Green" guidelineId="1" pestId="" siteId="6" siteTimingId="9" showAllPests="true" changedSince="" >}}

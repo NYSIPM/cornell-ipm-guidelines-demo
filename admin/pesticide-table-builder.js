@@ -712,15 +712,27 @@
 
     container.__treatmentSort = next;
 
-    const html = renderTable(container.__pesticideJson || [], {
-      showDeleted: container.__showDeleted === true,
-      changedSince: container.__changedSince || "",
-      sort: next
-    });
+    const html = renderTable(container.__pesticideJson || [], getRenderOptions(container));
 
     replaceTableHtml(container, html);
 
     container.querySelector(`.sort-button[data-sort-key="${key}"]`)?.focus();
+  }
+
+  //renderTable() options for a container that is already on the page. Every redraw (sort, reload, save,
+  //insert) goes through here so the Show Deleted / changes-since / sort / All Pests grouping all survive it.
+  //data-show-all-pests is written by cms.js (toPreview) when the table was set to "All Pests".
+  function getRenderOptions(container) {
+    return {
+      showDeleted: container.__showDeleted === true,
+      changedSince: container.__changedSince || "",
+      sort: container.__treatmentSort || null,
+      groupByPest: isShowAllPests(container)
+    };
+  }
+
+  function isShowAllPests(container) {
+    return container?.dataset?.showAllPests === "true";
   }
 
   // renderTable() returns two siblings: the editor bar and the table wrapper. The treatment table
@@ -748,6 +760,29 @@
     if (newWrapper) oldWrapper.replaceWith(newWrapper);
   }
 
+  //Badge in the editor bar showing which API the editor reads from and saves to.
+  //Based on the real address (TreatmentConfig.apiBaseUrl in cms.js), not the TreatmentEnvironment name, so it can't be wrong.
+  //Hover shows the full address.
+  function renderApiEnvironmentBadge() {
+    const baseUrl = window.TreatmentConfig?.apiBaseUrl || "";
+    if (!baseUrl) return "";
+
+    let host = "";
+    try {
+      host = new URL(baseUrl).hostname;
+    } catch {
+      host = baseUrl;
+    }
+
+    const isLocal = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/i.test(host);
+    const label = isLocal ? "Local API" : "Live API";
+    const title = isLocal
+      ? `Using the local API (${baseUrl}). Changes are saved to the local database.`
+      : `Using the live API (${baseUrl}). Changes are saved to the live database.`;
+
+    return `<span class="treatment-api-badge ${isLocal ? "is-local" : "is-live"}" title="${escapeHtml(title)}">${label}</span>`;
+  }
+
   function renderTable(data, options = {}) {
     const unsortedRows = buildRows(data, options);
     const rows = sortRows(unsortedRows, options.sort);
@@ -761,9 +796,7 @@
       <div class="treatment-edit-bar">
         <div class="treatment-edit-bar__group">
           <span class="treatment-edit-bar__label">Editor</span>
-          <button type="button" class="insert-treatment-btn">
-            Add Treatment
-          </button>
+          <!-- Add Treatment lives inside the table (renderAddTreatmentRow): one per table, or one per pest in All Pests mode -->
         </div>
 
         ${options.showDeleted ? `
@@ -780,6 +813,7 @@
             Show Deleted
           </label>
           <span class="treatment-edit-bar__divider" aria-hidden="true"></span>
+          ${renderApiEnvironmentBadge()}
           <span class="treatment-edit-bar__user">
             Logged in as <strong>${escapeHtml(currentUser)}</strong>
           </span>
@@ -790,12 +824,137 @@
       </div>
     `;
 
+    //No Add rows while viewing deleted treatments.
+    const canAdd = !options.showDeleted;
+
     if (!rows.length) {
-      return editBar + `<div class="pesticide-table-wrapper"><div>No pesticide rows found.</div></div>`;
+      //An empty table still needs a way to add the first treatment:
+      //single-pest = "Add Treatment", All Pests = "Add Treatment for New Pest" (pick the pest first).
+      const addButton = canAdd
+        ? `<div class="add-treatment-empty">${options.groupByPest ? renderAddNewPestButton() : renderAddTreatmentButton(null)}</div>`
+        : "";
+      return editBar + `<div class="pesticide-table-wrapper"><div>No pesticide rows found.</div>${addButton}</div>`;
     }
 
-    //Alternating gray/white per treatment, like the public table (all three rows of a treatment share a color)
-    const bodyRows = rows.map((row, index) => {
+    //"All Pests" tables (showAllPests): one section per pest, A-Z, each with a header row
+    //and its own "Add <pest> Treatment" row at the end.
+    //Column sorting applies inside each pest, and the stripes restart per pest.
+    //Single-pest tables get one "Add Treatment" row after the last treatment (above the footer key).
+    const bodyRows = options.groupByPest
+      ? groupRowsByPest(unsortedRows).map(group =>
+          renderPestGroupHeader(group) +
+          sortRows(group.rows, options.sort).map((row, index) => renderTreatmentRows(row, index, options)).join("") +
+          (canAdd ? renderAddTreatmentRow(group) : "")
+        ).join("") +
+        (canAdd ? renderAddNewPestRow() : "")
+      : rows.map((row, index) => renderTreatmentRows(row, index, options)).join("") +
+        (canAdd ? renderAddTreatmentRow(null) : "");
+
+    return `
+      ${editBar}
+      <div class="pesticide-table-wrapper">
+        <table class="pesticide-admin-table${restrictedUseKey ? " has-key" : ""}${options.groupByPest ? " is-grouped-by-pest" : ""}" style="
+            border-collapse:collapse;
+            width:100%;
+            ${options.showDeleted ? "outline:2px solid #b36b00;" : ""}">
+          <thead>
+            <tr>
+              <th>Edit</th>
+              ${["id", "product", "rate", "rei", "phi", "resistance", "efficacy"].map(key => renderSortableHeader(key, options.sort)).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${bodyRows}
+          </tbody>
+          ${restrictedUseKey}
+        </table>
+      </div>
+    `;
+  }
+
+  // =========================================================
+  // Grouping by pest - only used when the table was set to "All Pests" (showAllPests="true").
+  // =========================================================
+  function getPestName(row) {
+    return clean(row.treatment?.pestNameDefault) || `Pest ${row.pestId || "(none)"}`;
+  }
+
+  //Returns [{ pestId, name, rows }] sorted A-Z by pest name. Rows keep their API order inside a group.
+  function groupRowsByPest(rows) {
+    const groups = new Map();
+
+    rows.forEach(row => {
+      const key = String(row.pestId ?? "");
+      if (!groups.has(key)) {
+        groups.set(key, { pestId: row.pestId, name: getPestName(row), rows: [] });
+      }
+      groups.get(key).rows.push(row);
+    });
+
+    return [...groups.values()].sort((a, b) => sortCollator.compare(a.name, b.name));
+  }
+
+  //Full-width row naming the pest the treatments below it are for. Spans all 8 columns.
+  function renderPestGroupHeader(group) {
+    const count = group.rows.length;
+
+    return `
+      <tr class="pest-group-row" data-pest-id="${escapeHtml(group.pestId)}">
+        <td colspan="8" class="pest-group-cell">
+          <span class="pest-group-name">${escapeHtml(group.name)}</span>
+          <span class="pest-group-count">${count} ${count === 1 ? "treatment" : "treatments"}</span>
+        </td>
+      </tr>
+    `;
+  }
+
+  //"Add Treatment" button. group = { pestId, name } adds to that pest ("Add Apple Scab Treatment");
+  //null adds to the table's own pest (data-pest-id on the container).
+  //The click handler stores the pest on the container for insertNewTreatmentRow (see container.__addTarget).
+  function renderAddTreatmentButton(group) {
+    const label = group ? `Add ${group.name} Treatment` : "Add Treatment";
+
+    return `
+      <button type="button" class="insert-treatment-btn"
+          ${group ? `data-pest-id="${escapeHtml(group.pestId)}" data-pest-name="${escapeHtml(group.name)}"` : ""}>
+        + ${escapeHtml(label)}
+      </button>
+    `;
+  }
+
+  //Full-width row after a pest's treatments (or after all of them in a single-pest table). Spans all 8 columns.
+  function renderAddTreatmentRow(group) {
+    return `
+      <tr class="add-treatment-row">
+        <td colspan="8" class="add-treatment-cell">
+          ${renderAddTreatmentButton(group)}
+        </td>
+      </tr>
+    `;
+  }
+
+  //All Pests mode: "Add Treatment for New Pest" - for a pest that has no section in this table yet.
+  //Opens the pest picker (openNewPestModal), then the usual control technique modal.
+  //Not an .insert-treatment-btn, so the per-pest Add handler never picks it up.
+  function renderAddNewPestButton() {
+    return `<button type="button" class="add-new-pest-btn">+ Add Treatment for New Pest</button>`;
+  }
+
+  //Last row of an All Pests table, after every pest section (above the footer key). Spans all 8 columns.
+  function renderAddNewPestRow() {
+    return `
+      <tr class="add-treatment-row add-new-pest-row">
+        <td colspan="8" class="add-treatment-cell">
+          ${renderAddNewPestButton()}
+          <span class="add-new-pest-hint">For a pest that isn't listed above.</span>
+        </td>
+      </tr>
+    `;
+  }
+
+  //The three rows (data, details, comments) for one treatment.
+  //Alternating gray/white per treatment, like the public table (all three rows of a treatment share a color)
+  function renderTreatmentRows(row, index, options = {}) {
       const stripeClass = index % 2 === 0 ? "treatment-white" : "treatment-gray"; //starts white, same as the public table
       return `
       <tr
@@ -907,28 +1066,6 @@
           </td>
       </tr>
     `;
-    }).join("");
-
-    return `
-      ${editBar}
-      <div class="pesticide-table-wrapper">
-        <table class="pesticide-admin-table${restrictedUseKey ? " has-key" : ""}" style="
-            border-collapse:collapse;
-            width:100%;
-            ${options.showDeleted ? "outline:2px solid #b36b00;" : ""}">
-          <thead>
-            <tr>
-              <th>Edit</th>
-              ${["id", "product", "rate", "rei", "phi", "resistance", "efficacy"].map(key => renderSortableHeader(key, options.sort)).join("")}
-            </tr>
-          </thead>
-          <tbody>
-            ${bodyRows}
-          </tbody>
-          ${restrictedUseKey}
-        </table>
-      </div>
-    `;
   }
 
   // =========================================================
@@ -1015,7 +1152,22 @@
         return;
       }
 
+      //All Pests mode: pick a pest first, then the usual control technique modal (see openNewPestModal)
+      const addNewPestBtn = e.target.closest(".add-new-pest-btn");
+      if (addNewPestBtn) {
+        await openNewPestModal(container);
+        return;
+      }
+
       if (insertTreatmentBtn) {
+        //Which pest the new treatment is for. Per-pest buttons (All Pests mode) carry their own pest;
+        //the single-pest button has none, so insertNewTreatmentRow falls back to the table's pest.
+        //Set on every click, so an earlier cancelled Add never carries over.
+        const buttonPestId = parseInt(insertTreatmentBtn.dataset.pestId, 10) || 0;
+        container.__addTarget = buttonPestId
+          ? { pestId: buttonPestId, pestName: insertTreatmentBtn.dataset.pestName || "" }
+          : null;
+
         await openControlTechniqueModal(container);
         return;
       }
@@ -1101,6 +1253,7 @@
     if (pestId) params.append("pestId", pestId);
     if (siteId) params.append("siteId", siteId);
     if (siteTimingId) params.append("siteTimingId", siteTimingId);
+    if (isShowAllPests(container)) params.append("showAllPests", "true");
 
     if (container.__showDeleted) {
       params.append("deletedOnly", "true");
@@ -1133,11 +1286,7 @@
       changedSince: container.__changedSince || ""
     });
 
-    replaceTableHtml(container, renderTable(json, {
-      showDeleted: container.__showDeleted === true,
-      changedSince: container.__changedSince || "",
-      sort: container.__treatmentSort || null
-    }));
+    replaceTableHtml(container, renderTable(json, getRenderOptions(container)));
 
     //container.__pesticideTableEventsBound = false;
     wireTableEvents(container);
@@ -1540,11 +1689,7 @@
 
     //Added 5/27/2026
     function renderRowsFromStoredState(container) {
-      replaceTableHtml(container, renderTable(container.__pesticideJson || [], {
-        showDeleted: container.__showDeleted === true,
-        changedSince: container.__changedSince || "",
-        sort: container.__treatmentSort || null
-      }));
+      replaceTableHtml(container, renderTable(container.__pesticideJson || [], getRenderOptions(container)));
 
       container.__pesticideRows = buildRows(container.__pesticideJson || [], {
         changedSince: container.__changedSince || ""
@@ -1632,10 +1777,249 @@
     wireControlTechniqueModal(modal);
   }
 
+  // =========================================================
+  // 7. "Add Treatment for New Pest" - pest picker (All Pests mode)
+  // Lists the guideline's pests that don't have a section in the table yet. Picking one sets
+  // container.__addTarget (same as a per-pest Add button) and opens the control technique modal,
+  // so the rest of the flow (insertNewTreatmentRow, timing pre-ticked, edit modal) is unchanged.
+  // =========================================================
+
+  //The guideline's pests, A-Z, from /api/Treatments/guideline-options (the list behind the Pest dropdown).
+  //Uses cms.js's cached copy when it is loaded (window.TreatmentGuidelineOptions).
+  async function loadGuidelinePests(container) {
+    let options;
+
+    if (typeof window.TreatmentGuidelineOptions === "function") {
+      options = await window.TreatmentGuidelineOptions();
+    } else {
+      const authHeaders = await window.TreatmentAuth.authHeaders();
+      const response = await fetch(window.TreatmentApiUrl("/api/Treatments/guideline-options"), {
+        headers: { ...authHeaders }
+      });
+      if (!response.ok) {
+        throw new Error(`Guideline options fetch failed: HTTP ${response.status}`);
+      }
+      options = await response.json();
+    }
+
+    const guidelineId = String(container.dataset.guidelineId || "");
+    const guideline = (options || []).find(g => String(g.guidelineId) === guidelineId);
+
+    return (guideline?.pests || [])
+      .map(p => ({ pestId: parseInt(p.pestId, 10) || 0, name: clean(p.name) || `Pest ${p.pestId}` }))
+      .filter(p => p.pestId > 0)
+      .sort((a, b) => sortCollator.compare(a.name, b.name));
+  }
+
+  function ensureNewPestModal() {
+    let modal = document.getElementById("new-pest-modal");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "new-pest-modal";
+    modal.style.cssText = `
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      z-index:9999;
+      align-items:center;
+      justify-content:center;
+    `;
+
+    modal.innerHTML = `
+      <div role="dialog" aria-modal="true" aria-labelledby="new-pest-modal-title" style="
+        background:#fff;
+        width:min(560px, 94vw);
+        max-height:85vh;
+        display:flex;
+        flex-direction:column;
+        border-radius:8px;
+        padding:16px;
+        box-shadow:0 10px 30px rgba(0,0,0,0.2);
+        box-sizing:border-box;
+      ">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 id="new-pest-modal-title" style="margin:0;">Add Treatment for New Pest</h3>
+          <button type="button" class="close-new-pest-modal-btn">Close</button>
+        </div>
+
+        <p style="margin:0 0 10px; font-size:13px; color:#555;">
+          Choose the pest this treatment is for. Pests already in this table aren't listed - use the
+          Add button in their section instead.
+        </p>
+
+        <input type="text"
+              id="new-pest-search"
+              placeholder="Search by name or ID (e.g. scab, 15)"
+              aria-label="Search pests"
+              autocomplete="off"
+              style="width:100%; padding:8px; box-sizing:border-box;">
+
+        <div id="new-pest-status" style="font-size:12px; color:#666; margin:6px 0;"></div>
+
+        <ul id="new-pest-list" role="listbox" aria-label="Pests" style="
+          list-style:none;
+          margin:0;
+          padding:0;
+          overflow-y:auto;
+          flex:1 1 auto;
+          min-height:120px;
+          border:1px solid #ddd;
+          border-radius:4px;
+        "></ul>
+
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button type="button" class="close-new-pest-modal-btn">Cancel</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", function (e) {
+      if (e.target.closest(".close-new-pest-modal-btn")) {
+        closeNewPestModal();
+        return;
+      }
+
+      const option = e.target.closest(".new-pest-option");
+      if (option) {
+        chooseNewPest(modal, parseInt(option.dataset.pestId, 10) || 0);
+      }
+    });
+
+    const search = modal.querySelector("#new-pest-search");
+
+    search.addEventListener("input", function () {
+      renderNewPestList(modal);
+    });
+
+    //Enter picks the first match; Escape closes.
+    search.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const first = modal.querySelector(".new-pest-option");
+        if (first) chooseNewPest(modal, parseInt(first.dataset.pestId, 10) || 0);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closeNewPestModal();
+      }
+    });
+
+    return modal;
+  }
+
+  function closeNewPestModal() {
+    const modal = document.getElementById("new-pest-modal");
+    if (!modal) return;
+    modal.style.display = "none";
+    modal.__targetContainer = null;
+    modal.__pests = [];
+  }
+
+  //"Contains" search on "name (id)"; every typed word must match - same as the Pest dropdown in cms.js.
+  function renderNewPestList(modal) {
+    const list = modal.querySelector("#new-pest-list");
+    const status = modal.querySelector("#new-pest-status");
+    const pests = modal.__pests || [];
+    const words = modal.querySelector("#new-pest-search").value.toLowerCase().split(/\s+/).filter(Boolean);
+
+    const matches = words.length
+      ? pests.filter(p => {
+          const label = `${p.name} (${p.pestId})`.toLowerCase();
+          return words.every(w => label.includes(w));
+        })
+      : pests;
+
+    status.textContent = words.length
+      ? `${matches.length} of ${pests.length} match`
+      : `${pests.length} pests available`;
+
+    list.innerHTML = matches.length
+      ? matches.map(p => `
+          <li>
+            <button type="button" class="new-pest-option" role="option" data-pest-id="${escapeHtml(p.pestId)}" style="
+              display:block;
+              width:100%;
+              text-align:left;
+              padding:7px 10px;
+              border:0;
+              border-bottom:1px solid #eee;
+              background:#fff;
+              font:inherit;
+              cursor:pointer;
+            "
+            onmouseover="this.style.background='#e8f0fb'"
+            onmouseout="this.style.background='#fff'"
+            onfocus="this.style.background='#e8f0fb'"
+            onblur="this.style.background='#fff'">
+              ${escapeHtml(p.name)} <span style="color:#888;">(${escapeHtml(p.pestId)})</span>
+            </button>
+          </li>
+        `).join("")
+      : `<li style="padding:10px; color:#666; font-style:italic;">No matching pests.</li>`;
+  }
+
+  async function openNewPestModal(container) {
+    const modal = ensureNewPestModal();
+    const search = modal.querySelector("#new-pest-search");
+    const status = modal.querySelector("#new-pest-status");
+    const list = modal.querySelector("#new-pest-list");
+
+    modal.__targetContainer = container;
+    modal.__pests = [];
+    modal.style.display = "flex";
+    search.value = "";
+    list.innerHTML = "";
+    status.textContent = "Loading pests...";
+    search.focus();
+
+    try {
+      const allPests = await loadGuidelinePests(container);
+
+      //Closed, or reopened for another table, while loading
+      if (modal.__targetContainer !== container) return;
+
+      //Pests with a section in the table already have their own Add button
+      const inTable = new Set(
+        (container.__pesticideJson || []).map(t => parseInt(t?.pestId, 10)).filter(Boolean)
+      );
+
+      modal.__pests = allPests.filter(p => !inTable.has(p.pestId));
+      renderNewPestList(modal);
+    } catch (err) {
+      console.error("Failed to load pests:", err);
+      if (modal.__targetContainer !== container) return;
+      status.textContent = "";
+      list.innerHTML = `<li style="padding:10px; color:#b00020;">Could not load the pest list. ${escapeHtml(err?.message || String(err))}</li>`;
+    }
+  }
+
+  //Hand off to the normal Add flow with the picked pest.
+  async function chooseNewPest(modal, pestId) {
+    const pest = (modal.__pests || []).find(p => p.pestId === pestId);
+    const container = modal.__targetContainer;
+    if (!pest || !container) return;
+
+    closeNewPestModal();
+
+    container.__addTarget = { pestId: pest.pestId, pestName: pest.name };
+    await openControlTechniqueModal(container);
+  }
+
   function insertNewTreatmentRow(selectedCt, container) {
-    const pestId = parseInt(container.dataset.pestId, 10) || 0;
+    //Pest from the clicked "Add <pest> Treatment" button (All Pests mode), else the table's own pest.
+    const addTarget = container.__addTarget || null;
+    const pestId = addTarget?.pestId || parseInt(container.dataset.pestId, 10) || 0;
     const siteId = parseInt(container.dataset.siteId, 10) || 0;
     const guidelineId = parseInt(container.dataset.guidelineId, 10) || 0;
+
+    //Pre-tick the table's timing so the new treatment still shows in this table after it is saved
+    //(the table only lists treatments with that timing). The author can untick it in the edit modal.
+    //No timing on the table = nothing pre-ticked.
+    const tableSiteTimingId = parseInt(container.dataset.siteTimingId, 10) || 0;
+    const initialSiteTimings = tableSiteTimingId ? [{ siteTimingId: tableSiteTimingId }] : [];
 
     const firstPesticide = (selectedCt.pesticides || [])[0] || null;
 
@@ -1688,13 +2072,15 @@
       pestId,
       siteId,
       guidelineId,
+      //So the unsaved row sits under the right pest header in All Pests mode
+      pestNameDefault: addTarget?.pestName || "",
       deleted: false,
       applicationMethodId: null,
       efficacyId: null,
       dateLastModified: null,
       comments: [],
       treatmentRates: [],
-      siteTimings: [],
+      siteTimings: initialSiteTimings, //read by the edit modal to pre-tick the timing checkbox
       siteHarvestPeriods: [],
       pestLifeCycles: [],
       efficacyComment: null,
@@ -1714,11 +2100,7 @@
 
     container.__pesticideJson = [tempTreatment, ...existingJson];
 
-    replaceTableHtml(container, renderTable(container.__pesticideJson, {
-      showDeleted: container.__showDeleted === true,
-      changedSince: container.__changedSince || "",
-      sort: container.__treatmentSort || null
-    }));
+    replaceTableHtml(container, renderTable(container.__pesticideJson, getRenderOptions(container)));
 
     container.__pesticideRows = buildRows(container.__pesticideJson, {
       changedSince: container.__changedSince || ""
@@ -1727,9 +2109,13 @@
     container.__pesticideTableEventsBound = false;
     wireTableEvents(container);
 
+    //The pest is part of the match so the right row opens if two pests each have an unsaved treatment
+    //with the same control technique.
     const newTr = container.querySelector(
-      `tr.data-row[data-treatment-id="0"][data-control-technique-id="${escapeHtml(selectedCt.controlTechniqueId ?? 0)}"]`
+      `tr.data-row[data-treatment-id="0"][data-control-technique-id="${escapeHtml(selectedCt.controlTechniqueId ?? 0)}"][data-pest-id="${escapeHtml(pestId)}"]`
     );
+
+    container.__addTarget = null; //used up - the next Add click sets it again
 
     if (newTr) {
       window.PesticideTableBuilderEditModal.openEditModal(findRowByElement(newTr, container), container, newTr);

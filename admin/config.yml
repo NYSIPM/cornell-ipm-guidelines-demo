@@ -30,6 +30,11 @@ collections:
   # as readers see it. Keep in sync with the home page cards (index.qmd), the
   # Publications menus (_quarto.yml files) and the image names in
   # static/images/guides/.
+  #
+  # Page filenames: slug "{{slug | lower}}" turns the title into a lowercase,
+  # hyphenated filename ("1 Insecticides and Fungicides for Pears" ->
+  # 1-insecticides-and-fungicides-for-pears.qmd). The title itself is saved
+  # unchanged. Only affects new pages; existing filenames are not renamed.
 
   # Berry Crops
   - name: "berry-crops"
@@ -41,7 +46,7 @@ collections:
     media_folder: "/publications/berry-crops/images"
     public_folder: "/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -82,7 +87,7 @@ collections:
     media_folder: "/publications/field-crops/images"
     public_folder: "/publications/field-crops/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -108,7 +113,7 @@ collections:
     media_folder: "/publications/grapes/images"
     public_folder: "/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -134,7 +139,7 @@ collections:
     media_folder: "/publications/greenhouse/images"
     public_folder: "/publications/greenhouse/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -160,7 +165,7 @@ collections:
     media_folder: "/publications/hops/images"
     public_folder: "/publications/hops/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -189,13 +194,46 @@ collections:
     media_folder: "/publications/tree-fruit/images"
     public_folder: "/publications/tree-fruit/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
       depth: 2
       summary: "{{title}}"
       subfolders: false
+    # Which chapter folder a page lives in (same setup as Organic Vegetable
+    # Crops). Decap fills this in from the folder open in the sidebar when
+    # "New Section" is clicked, saves the page there as <folder>/<title>.qmd,
+    # and moves the file if it is changed later. It is not written into the
+    # page. When a new chapter folder is made, add a line here (and its
+    # index.qmd + sidebar section in the root _quarto.yml).
+    meta:
+      path:
+        label: "Chapter"
+        widget: "select"
+        options:
+          - {label: "(Top level - Tree Fruit overview page only)", value: "/"}
+          # Print-only (PDF) cover pages. The leading "_" keeps Quarto from
+          # publishing anything in this folder to the website.
+          - {label: "Covers (print only, not on website)", value: "_covers"}
+          - {label: "0 Organization of this Publication", value: "00-organization-of-this-publication"}
+          - {label: "1 Integrated Crop and Pest Management", value: "01-integrated-crop-and-pest-management"}
+          - {label: "2 Organic Tree Fruit Production in New York State", value: "02-organic-tree-fruit-production-in-new-york-state"}
+          - {label: "3 Pesticide Information", value: "03-pesticide-information"}
+          - {label: "4 Sprayer Information", value: "04-sprayer-information"}
+          - {label: "5 Characteristics of Crop Protectants Used on Tree Fruits", value: "05-characteristics-of-crop-protectants-used-on-tree-fruits"}
+          - {label: "6 Disease Management", value: "06-disease-management"}
+          - {label: "7 Insect and Mite Management", value: "07-insect-and-mite-management"}
+          - {label: "8 Weed Management", value: "08-weed-management"}
+          - {label: "9 Wildlife Damage Management", value: "09-wildlife-damage-management"}
+          - {label: "10 Nutrient Management of Apple Orchards", value: "10-nutrient-management-of-apple-orchards"}
+          - {label: "11 Apples", value: "11-apples"}
+          - {label: "12 Pears", value: "12-pears"}
+          - {label: "13 Cherries", value: "13-cherries"}
+          - {label: "14 Peaches and Nectarines", value: "14-peaches-and-nectarines"}
+          - {label: "15 Apricots", value: "15-apricots"}
+          - {label: "16 Plums and Prunes", value: "16-plums-and-prunes"}
+          - {label: "17 Appendices", value: "17-appendices"}
     sortable_fields: ["order", "title"]
     fields:
       - {label: "Title", name: "title", widget: "string"}
@@ -215,7 +253,7 @@ collections:
     media_folder: "/publications/trees-and-shrubs/images"
     public_folder: "/publications/trees-and-shrubs/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -235,7 +273,7 @@ collections:
     media_folder: "/publications/vegetable-crops/images"
     public_folder: "/publications/vegetable-crops/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -256,7 +294,7 @@ collections:
     media_folder: "/publications/organic-vegetable-crops/images"
     public_folder: "/images"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     nested:
@@ -302,7 +340,7 @@ collections:
     label: "Decap Test"
     folder: "publications/decap-test"
     create: true
-    slug: "{{slug}}"
+    slug: "{{slug | lower}}"
     extension: "qmd"
     format: "frontmatter"
     # Browse subfolders, e.g. _grapes-demo/ (the old Grapes demo/test pages)

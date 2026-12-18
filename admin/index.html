@@ -23,6 +23,7 @@
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.1/auth0-spa-js.production.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
 
+  <script src="active-ingredient-modal.js"></script>
   <script src="pesticide-table-builder-product-modal.js"></script>
   <script src="pesticide-table-builder-comments.js"></script>
   <script src="pesticide-table-builder-edit-modal.js"></script>
@@ -46,6 +47,12 @@
   <!-- Hides the header's "Quick add" dropdown. -->
   <script src="hide-quick-add.js"></script>
 
+  <!-- Editor back arrow returns to the page's chapter folder, not the guide's top level. -->
+  <script src="editor-back-to-folder.js"></script>
+
+
+  <!-- "Last changed by" notice + clearer local-backup prompt (started by the bridge). -->
+  <script src="entry-history.js"></script>
 
   <!-- Authenticate via Auth0 (not GitHub OAuth), then CMS.init(). -->
   <script src="auth0-cms-bridge.js"></script>

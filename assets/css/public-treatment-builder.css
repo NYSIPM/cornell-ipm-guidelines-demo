@@ -48,6 +48,30 @@
     border-bottom: 2px solid #6f6f6f;
 }
 
+/* "All Pests" tables: a header row before each pest's treatments (renderPestGroupHeader in
+   public-treatment-builder.js). Same look as the admin table (assets/css/pesticide-table-editor.css). */
+.public-treatment-table tr.pest-group-row > td {
+    padding: 7px 8px;
+    background: #3b5368;
+    color: #ffffff;
+    border-top: 2px solid #6f6f6f;
+    border-bottom: 2px solid #6f6f6f;
+    text-align: left;
+}
+
+.public-treatment-table .pest-group-name {
+    font-weight: 700;
+    text-transform: uppercase; /* remove to show the pest name as stored, e.g. "Mullein plant bug" */
+    letter-spacing: 0.04em;
+}
+
+.public-treatment-table .pest-group-count {
+    margin-left: 10px;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.85;
+}
+
 /* Details row takes no space until "See more details" (in the Control Technique cell) opens it */
 .public-treatment-table tr.details-row.is-hidden {
     display: none;

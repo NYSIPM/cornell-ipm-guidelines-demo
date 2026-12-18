@@ -1,0 +1,20 @@
+---
+title: "7 Insect and Mite Management"
+order: 0
+listing:
+  id: chapter-contents
+  contents: "*.qmd"
+  type: table
+  fields:
+    - title
+  field-display-names:
+    title: Contents
+  sort: order
+  sort-ui: false
+  filter-ui: false
+  table-striped: false
+  table-hover: true
+---
+
+::: {#chapter-contents}
+:::

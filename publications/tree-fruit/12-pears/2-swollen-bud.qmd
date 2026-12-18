@@ -1,0 +1,5 @@
+---
+title: 2 Swollen Bud
+order: 2
+---
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="12" siteTimingId="13" showAllPests="true" changedSince="" >}}
