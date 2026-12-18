@@ -128,7 +128,7 @@ format:
         <!-- Crop fly-out under Publications > Organic Vegetable Crops in the top menu. -->
         <script src="/assets/js/organic-crops-menu.js" defer></script>
 
-        <script src="/assets/js/public-treatment-builder.js?v=3"></script>
+        <script src="/assets/js/public-treatment-builder.js?v=4"></script>
 
         
         <!--<link rel="stylesheet" href="/assets/css/public-treatment-builder.css">-->

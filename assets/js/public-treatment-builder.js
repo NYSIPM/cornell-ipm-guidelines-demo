@@ -554,7 +554,9 @@
         }
 
         container.__treatmentSort = next;
-        container.innerHTML = renderTable(container.__treatments, next);
+        container.innerHTML = renderTable(container.__treatments, next, {
+            groupByPest: container.__groupByPest
+        });
 
         container
             .querySelector(`.sort-button[data-sort-key="${key}"]`)
@@ -576,17 +578,89 @@
         `;
     }
 
+    // Grouping by pest - only used when the shortcode has showAllPests="true".
+    // Same as the admin table (groupRowsByPest in admin/pesticide-table-builder.js):
+    // one section per pest, A-Z by name, each with a full-width header row.
+    function getPestName(treatment) {
+        return clean(treatment?.pestNameDefault) || `Pest ${treatment?.pestId || "(none)"}`;
+    }
+
+    // Returns [{ pestId, name, treatments }] sorted A-Z. Treatments keep their API order inside a group.
+    function groupTreatmentsByPest(treatments) {
+        const groups = new Map();
+
+        treatments.forEach(treatment => {
+            const key = String(treatment?.pestId ?? "");
+            if (!groups.has(key)) {
+                groups.set(key, {
+                    pestId: treatment?.pestId,
+                    name: getPestName(treatment),
+                    treatments: []
+                });
+            }
+            groups.get(key).treatments.push(treatment);
+        });
+
+        return [...groups.values()].sort((a, b) => collator.compare(a.name, b.name));
+    }
+
+    function renderPestGroupHeader(group) {
+        const count = group.treatments.length;
+
+        return `
+            <tr class="pest-group-row" data-pest-id="${escapeHtml(group.pestId)}">
+                <td colspan="6" class="pest-group-cell">
+                    <span class="pest-group-name">${escapeHtml(group.name)}</span>
+                    <span class="pest-group-count">${count} ${count === 1 ? "treatment" : "treatments"}</span>
+                </td>
+            </tr>
+        `;
+    }
+
     //MAIN
-    function renderTable(data, sort) {
+    // options.groupByPest: All Pests tables. Sorting applies inside each pest and the stripes restart per pest.
+    function renderTable(data, sort, options = {}) {
         const allTreatments = Array.isArray(data) ? data : [data];
 
         if (!allTreatments.length) {
         return `<div>No treatments found.</div>`;
         }
 
-        const treatments = sortTreatments(allTreatments, sort);
+        const rows = options.groupByPest
+            ? groupTreatmentsByPest(allTreatments)
+                .map(group =>
+                    renderPestGroupHeader(group) +
+                    renderTreatmentRows(sortTreatments(group.treatments, sort)))
+                .join("")
+            : renderTreatmentRows(sortTreatments(allTreatments, sort));
 
-        const rows = treatments.map((treatment, index) => {
+        // Built from the unsorted list so the key's order doesn't change when sorting.
+        const restrictedUseKey = renderRestrictedUseKey(allTreatments);
+
+        return `
+        <div class="public-treatment-table-wrapper">
+            <table class="public-treatment-table${restrictedUseKey ? " has-key" : ""}${options.groupByPest ? " is-grouped-by-pest" : ""}">
+            <thead>
+                <tr>
+                ${SORT_COLUMNS.map(column => renderSortableHeader(column, sort)).join("")}
+                </tr>
+            </thead>
+            <tbody>
+                ${rows}
+            </tbody>
+            ${restrictedUseKey}
+            </table>
+        </div>
+        <div class="treatment-table-footer">
+            ${allTreatments.length}
+            ${allTreatments.length === 1 ? "treatment" : "treatments"}
+        </div>
+        `;
+    }
+
+    // The rows (main, details, comments) for each treatment, striped starting white.
+    function renderTreatmentRows(treatments) {
+        return treatments.map((treatment, index) => {
         const rowClass = index % 2 === 0 //starts white, same as the admin table
             ? "treatment-white"
             : "treatment-gray";
@@ -669,29 +743,6 @@
             }
         `;
         }).join("");
-
-        // Built from the unsorted list so the key's order doesn't change when sorting.
-        const restrictedUseKey = renderRestrictedUseKey(allTreatments);
-
-        return `
-        <div class="public-treatment-table-wrapper">
-            <table class="public-treatment-table${restrictedUseKey ? " has-key" : ""}">
-            <thead>
-                <tr>
-                ${SORT_COLUMNS.map(column => renderSortableHeader(column, sort)).join("")}
-                </tr>
-            </thead>
-            <tbody>
-                ${rows}
-            </tbody>
-            ${restrictedUseKey}
-            </table>
-        </div>
-        <div class="treatment-table-footer">
-            ${allTreatments.length}
-            ${allTreatments.length === 1 ? "treatment" : "treatments"}
-        </div>
-        `;
     }
 
     //Loader — finds the placeholder(s) dropped in by the
@@ -701,11 +752,24 @@
         const pestId = el.dataset.pestId;
         const siteId = el.dataset.siteId;
         const siteTimingId = el.dataset.siteTimingId;
+        // All Pests (showAllPests="true" in the shortcode): pestId is blank and every
+        // pest's treatments for the timing come back, grouped by pest like the admin table.
+        const showAllPests = el.dataset.showAllPests === "true";
 
-        if (!pestId || !siteId) {
+        if ((!pestId && !showAllPests) || !siteId) {
             el.innerHTML =
                 `<div class="pesticide-table-error">
                     Missing required data attributes.
+                </div>`;
+
+            return;
+        }
+
+        // Same rule as the CMS: All Pests without a Timing would pull every treatment for the site.
+        if (showAllPests && !siteTimingId) {
+            el.innerHTML =
+                `<div class="pesticide-table-error">
+                    This table is set to All Pests but has no Timing selected.
                 </div>`;
 
             return;
@@ -716,11 +780,16 @@
                 Loading table...
             </div>`;
 
-        const params = new URLSearchParams({
-            guidelineId,
-            pestId,
-            siteId
-        });
+        // Same params as the CMS preview (admin/cms.js): All Pests sends showAllPests instead of pestId.
+        const params = new URLSearchParams({ guidelineId });
+
+        if (showAllPests) {
+            params.set("showAllPests", "true");
+        } else {
+            params.set("pestId", pestId);
+        }
+
+        params.set("siteId", siteId);
 
         //Optional - only sent when the shortcode has a timing.
         if (siteTimingId) {
@@ -767,7 +836,8 @@
 
             el.__treatments = data;
             el.__treatmentSort = null;
-            el.innerHTML = renderTable(data);
+            el.__groupByPest = showAllPests;
+            el.innerHTML = renderTable(data, null, { groupByPest: showAllPests });
             wireTableEvents(el);
 
         } catch (error) {

@@ -1,6 +1,6 @@
 -- Public Quarto shortcode:
 -- {{< pesticide-table title="..." guidelineId="1" pestId="2" siteId="3" siteTimingId="4" >}}
--- siteTimingId is optional.
+-- siteTimingId is optional, except with showAllPests="true" (pestId="" then), where it is required.
 
 local function stringify(value)
   if value == nil then
@@ -26,6 +26,8 @@ return {
     local pestId = stringify(kwargs["pestId"])
     local siteId = stringify(kwargs["siteId"])
     local siteTimingId = stringify(kwargs["siteTimingId"])
+    -- "true" when the CMS table was set to All Pests (pestId is then blank).
+    local showAllPests = stringify(kwargs["showAllPests"]):lower() == "true" and "true" or ""
 
     -- Outside the table container: public-treatment-builder.js replaces the
     -- container's contents when it loads. Same markup as the admin preview.
@@ -44,11 +46,12 @@ return {
      data-guideline-id="%s"
      data-pest-id="%s"
      data-site-id="%s"
-     data-site-timing-id="%s">
+     data-site-timing-id="%s"
+     data-show-all-pests="%s">
   <div class="pesticide-table-loading">Loading pesticide table...</div>
 </div>]],
         escape_html(guidelineId), escape_html(pestId), escape_html(siteId),
-        escape_html(siteTimingId)
+        escape_html(siteTimingId), showAllPests
       )
     )
   end
