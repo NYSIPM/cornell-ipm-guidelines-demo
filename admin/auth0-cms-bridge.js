@@ -11,14 +11,29 @@
 // widgets) and is responsible for calling CMS.init() itself, so the inline
 // init in index.html is removed.
 //
-// NOTE: the Auth0 access token is ~24h-lived and is not auto-refreshed here; if
-// the CMS starts returning 401s after a long session, reload /admin/ to
-// re-mint it. Refresh-on-expiry is a follow-up polish item.
+// Token lifetime: Decap keeps the token it was started with and can't be handed
+// a new one mid-session, so an expired token ends the session and leaves any
+// unsaved work behind as a "local backup". To make that rare:
+//   - on load, a token with less than MIN_SESSION_MS left is replaced with a
+//     fresh one (or the editor signs in again, before any editing starts);
+//   - a warning appears EXPIRY_WARNING_MS before the token expires, asking the
+//     editor to save and reload.
 
 (function () {
   // Who people without access should contact. Shown on the access-denied
   // screen; leave empty to show a generic "site administrator" message.
   const ACCESS_CONTACT = "";
+
+  // A page load should give at least this much editing time.
+  const MIN_SESSION_MS = 4 * 60 * 60 * 1000;
+  // Warn this long before the token expires.
+  const EXPIRY_WARNING_MS = 20 * 60 * 1000;
+
+  // Last editor URL (#/collections/...), so a re-login can return to it.
+  let lastRoute = window.location.hash;
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash.startsWith("#/")) lastRoute = window.location.hash;
+  });
 
   const STORAGE_KEYS = ["decap-cms-user", "netlify-cms-user"];
 
@@ -137,6 +152,94 @@
     return body;
   }
 
+  // Expiry time (ms) from a JWT access token, or null if it can't be read.
+  function tokenExpiry(token) {
+    try {
+      const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const exp = JSON.parse(atob(part)).exp;
+      return typeof exp === "number" ? exp * 1000 : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Make sure the token outlasts a normal editing session. Returns the token
+  // to use, or null when the browser is being sent to the Auth0 login.
+  async function ensureLongLivedToken(token) {
+    const exp = tokenExpiry(token);
+    if (!exp || exp - Date.now() >= MIN_SESSION_MS) return token;
+
+    try {
+      const fresh = await window.TreatmentAuth.client.getTokenSilently({
+        authorizationParams: { audience: window.TreatmentAuthConfig.audience },
+        cacheMode: "off",
+      });
+      const freshExp = tokenExpiry(fresh);
+      if (fresh && (!freshExp || freshExp - Date.now() >= MIN_SESSION_MS)) {
+        return fresh;
+      }
+    } catch (err) {
+      console.info("[auth0-cms-bridge] silent token refresh failed", err?.error || err);
+    }
+
+    // Couldn't renew quietly (often blocked third-party cookies). Nothing is
+    // being edited yet, so signing in again now is safe and returns here.
+    await window.TreatmentAuth.login();
+    return null;
+  }
+
+  // Small banner along the top of the page, outside Decap's React tree.
+  function showSessionBanner(html) {
+    let el = document.getElementById("cms-session-banner");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "cms-session-banner";
+      el.setAttribute("role", "alert");
+      el.style.cssText =
+        "position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99998;" +
+        "max-width:640px;margin-top:8px;padding:10px 16px;border-radius:5px;" +
+        "background:#fff4e5;color:#5c3b00;border:1px solid #f0b35a;" +
+        "box-shadow:0 2px 8px rgba(0,0,0,.15);" +
+        "font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;";
+      document.body.appendChild(el);
+    }
+    el.innerHTML = html;
+  }
+
+  function scheduleExpiryWarning(token) {
+    const exp = tokenExpiry(token);
+    if (!exp) return;
+    const at = new Date(exp).toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+
+    // Poll rather than one long setTimeout: timers pause while a laptop
+    // sleeps, so a timeout could fire well after the token has expired.
+    let stage = 0;
+    function check() {
+      const left = exp - Date.now();
+      if (stage < 2 && left <= 0) {
+        stage = 2;
+        clearInterval(timer);
+        showSessionBanner(
+          `<strong>Your sign-in has expired.</strong> Changes can't be saved. ` +
+            `Reload the page and sign in. Your unsaved changes are kept in this ` +
+            `browser; choose <strong>OK</strong> when asked to restore them.`
+        );
+      } else if (stage < 1 && left <= EXPIRY_WARNING_MS) {
+        stage = 1;
+        showSessionBanner(
+          `<strong>Your sign-in expires at ${escapeHtml(at)}.</strong> ` +
+            `Save your changes now, then reload the page to keep editing.`
+        );
+      }
+    }
+    const timer = setInterval(check, 30 * 1000);
+    document.addEventListener("visibilitychange", check);
+    check();
+  }
+
   // Decap's default local_backend address (config.yml uses `local_backend: true`).
   const LOCAL_PROXY_URL = "http://localhost:8081/api/v1";
 
@@ -221,6 +324,9 @@
     }
     if (!token) return;
 
+    token = await ensureLongLivedToken(token);
+    if (!token) return;
+
     // Check the role server-side BEFORE starting Decap. Without this, a user
     // with no CMS role gets a 403 from /cms-git/user and Decap falls back to
     // its own "Login with GitHub" screen, which can't work in this setup.
@@ -291,6 +397,8 @@
 
     installLogoutHandler();
     watchForGithubLogin();
+    scheduleExpiryWarning(token);
+    window.EntryHistory?.start({ getToken: async () => token });
     await initCms();
   }
 
@@ -387,13 +495,18 @@
       showScreen({
         title: "Your session has ended",
         message:
-          "You've been signed out of the content manager. Continue to sign back in, " +
-          "or log out completely.",
+          "You've been signed out of the content manager. Continue to sign back " +
+          "in and return to the page you were on. Any unsaved changes are kept " +
+          "in this browser: choose <strong>OK</strong> when asked to restore them.",
         actions: [
           {
             label: "Continue",
             primary: true,
-            onClick: () => window.location.assign("/admin/"),
+            onClick: () => {
+              // assign() to the same path with a new hash wouldn't reload.
+              window.location.hash = lastRoute;
+              window.location.reload();
+            },
           },
           logoutAction,
         ],

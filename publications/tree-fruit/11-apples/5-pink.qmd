@@ -1,0 +1,5 @@
+---
+title: 5 Pink
+order: 5
+---
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="6" siteTimingId="11" showAllPests="true" changedSince="" >}}

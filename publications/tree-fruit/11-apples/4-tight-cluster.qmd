@@ -1,0 +1,9 @@
+---
+title: 4 Tight Cluster
+order: 4
+---
+{{< pesticide-table title="Apples and Mites" guidelineId="1" pestId="15" siteId="6" changedSince="" >}}
+
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="6" siteTimingId="10" showAllPests="true" changedSince="" >}}
+
+

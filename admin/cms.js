@@ -289,6 +289,9 @@
     }
   }
 
+  //Shared with pesticide-table-builder.js (the "Add Treatment for New Pest" pest picker) so it reuses this cache.
+  window.TreatmentGuidelineOptions = fetchGuidelineOptions;
+
 /*
   let guidelineOptionsCache = null;
 
@@ -624,6 +627,15 @@
     }
   });
 
+  //Pest dropdown value for "All Pests". Stored in the shortcode as showAllPests="true" with pestId="".
+  //The API (showAllPests=true) then returns every pest's treatments, and the table groups them by pest.
+  //All Pests needs a Timing (the API does not enforce it), so the preview waits until one is picked.
+  const ALL_PESTS_VALUE = "__all__";
+
+  function isShowAllPests(value) {
+    return String(value ?? "").toLowerCase() === "true";
+  }
+
   const PesticideTableSelectorControl = createClass({
     getInitialState() {
       return {
@@ -662,6 +674,7 @@
         pestId: current.pestId || "",
         siteId: current.siteId || "",
         siteTimingId: current.siteTimingId || "",
+        showAllPests: current.showAllPests || "",
         ...changes
       };
 
@@ -687,13 +700,23 @@
         guidelineId,
         pestId: "",
         siteId: "",
-        siteTimingId: ""
+        siteTimingId: "",
+        showAllPests: ""
       });
     },
-    //Called by SearchableSelect with the picked pestId ("" when cleared).
+    //Called by SearchableSelect with the picked pestId ("" when cleared, ALL_PESTS_VALUE for All Pests).
     handlePestChange(pestId) {
+      if (pestId === ALL_PESTS_VALUE) {
+        this.updateValue({
+          pestId: "",
+          showAllPests: "true"
+        });
+        return;
+      }
+
       this.updateValue({
-        pestId
+        pestId,
+        showAllPests: ""
       });
     },
 
@@ -723,6 +746,8 @@
       const pestId = value.pestId || "";
       const siteId = value.siteId || "";
       const siteTimingId = value.siteTimingId || "";
+      const showAllPests = isShowAllPests(value.showAllPests);
+      const missingTimingForAllPests = showAllPests && !siteTimingId;
 
       const selectedGuideline = findGuideline(this.state.options, guidelineId);
       const pestOptions = selectedGuideline?.pests || [];
@@ -949,17 +974,22 @@
               value: siteTimingId,
               onChange: this.handleSiteTimingChange,
               disabled: !siteId || !siteTimingOptions.length,
+              "aria-invalid": missingTimingForAllPests ? "true" : "false",
               style: {
                 width: "155px",
                 flexShrink: "0",
-                padding: "8px"
+                padding: "8px",
+                ...(missingTimingForAllPests ? { outline: "2px solid #b00020" } : {})
               }
             },
             [
               h("option", {
                 key: "",
                 value: ""
-              }, siteId && !siteTimingOptions.length ? "-- No Timings --" : "-- All Timings --"),
+              }, siteId && !siteTimingOptions.length
+                ? "-- No Timings --"
+                //All Pests requires a timing, so a blank timing is not "All Timings" there.
+                : (showAllPests ? "-- Select Timing --" : "-- All Timings --")),
 
               ...siteTimingOptions.map(t =>
                 h(
@@ -998,17 +1028,37 @@
           //Searchable - a guideline can have hundreds of pests.
           h(SearchableSelect, {
             key: "pestSelect",
-            value: pestId,
+            value: showAllPests ? ALL_PESTS_VALUE : pestId,
             onChange: this.handlePestChange,
             disabled: !guidelineId,
             placeholder: "-- Select Pest --",
             searchPlaceholder: "Search by name or ID (e.g. looper, 595)",
-            options: pestOptions.map(p => ({
-              value: String(p.pestId),
-              label: makeOptionLabel(p, "pestId")
-            }))
+            options: [
+              //First so it is always easy to find; the table groups treatments under each pest's name.
+              { value: ALL_PESTS_VALUE, label: "All Pests (grouped by pest)" },
+              ...pestOptions.map(p => ({
+                value: String(p.pestId),
+                label: makeOptionLabel(p, "pestId")
+              }))
+            ]
           })
-        ])
+        ]),
+
+        missingTimingForAllPests
+          ? h("div", {
+              key: "allPestsTimingWarning",
+              role: "alert",
+              style: {
+                marginTop: "10px",
+                padding: "8px 10px",
+                border: "1px solid #e0a3ad",
+                borderRadius: "4px",
+                background: "#fdecee",
+                color: "#b00020",
+                fontSize: "13px"
+              }
+            }, "All Pests needs a Timing. Pick one above - the table will not load until you do.")
+          : null
       ]);
 
 
@@ -1071,11 +1121,12 @@
     const pestId = value.pestId || "";
     const siteId = value.siteId || "";
     const siteTimingId = value.siteTimingId || "";
+    const pestText = isShowAllPests(value.showAllPests) ? "All" : (pestId || "-");
 
     return h(
       "div",
       null,
-      `Guideline: ${guidelineId || "-"}, Pest: ${pestId || "-"}, Site: ${siteId || "-"}, Timing: ${siteTimingId || "-"}`
+      `Guideline: ${guidelineId || "-"}, Pest: ${pestText}, Site: ${siteId || "-"}, Timing: ${siteTimingId || "-"}`
     );
   }
 });
@@ -1142,7 +1193,8 @@
           guidelineId: getAttr("guidelineId"),
           pestId: getAttr("pestId"),
           siteId: getAttr("siteId"),
-          siteTimingId: getAttr("siteTimingId")
+          siteTimingId: getAttr("siteTimingId"),
+          showAllPests: isShowAllPests(getAttr("showAllPests")) ? "true" : ""
         }
       };
     },
@@ -1156,11 +1208,14 @@
       const s = String(selector.siteId || "").trim();
       const st = String(selector.siteTimingId || "").trim();
       const d = String(selector.changedSince || "").trim();
+      const all = isShowAllPests(selector.showAllPests);
 
       //siteTimingId is optional, so it is only written when one is selected.
       const timingAttr = st ? ` siteTimingId="${st}"` : "";
+      //showAllPests is only written when "All Pests" is picked (pestId is then blank).
+      const allPestsAttr = all ? ` showAllPests="true"` : "";
 
-      return `{{< pesticide-table title="${escapeShortcodeAttribute(t)}" guidelineId="${g}" pestId="${p}" siteId="${s}"${timingAttr} changedSince="${d}" >}}`;
+      return `{{< pesticide-table title="${escapeShortcodeAttribute(t)}" guidelineId="${g}" pestId="${all ? "" : p}" siteId="${s}"${timingAttr}${allPestsAttr} changedSince="${d}" >}}`;
     },
 
     toPreview: (data) => {
@@ -1174,14 +1229,17 @@
       const s = String(selector.siteId || "").trim();
       const st = String(selector.siteTimingId || "").trim();
       const d = String(selector.changedSince || "").trim();
+      const all = isShowAllPests(selector.showAllPests);
 
+      //data-show-all-pests is also read by pesticide-table-builder.js (reload + grouping by pest).
       return `
         <div class="pesticide-table-preview"
             data-table-title="${escapeHtml(t)}"
             data-guideline-id="${escapeHtml(g)}"
-            data-pest-id="${escapeHtml(p)}"
+            data-pest-id="${escapeHtml(all ? "" : p)}"
             data-site-id="${escapeHtml(s)}"
             data-site-timing-id="${escapeHtml(st)}"
+            data-show-all-pests="${all ? "true" : ""}"
             data-changed-since="${escapeHtml(d)}">
           Loading pesticide table...
         </div>
@@ -1233,8 +1291,9 @@
       const siteId = node.getAttribute("data-site-id") || "";
       const siteTimingId = node.getAttribute("data-site-timing-id") || "";
       const changedSince = node.getAttribute("data-changed-since") || "";
+      const showAllPests = isShowAllPests(node.getAttribute("data-show-all-pests"));
 
-      const loadKey = `${guidelineId}|${pestId}|${siteId}|${siteTimingId}|${changedSince}`;
+      const loadKey = `${guidelineId}|${showAllPests ? "all" : pestId}|${siteId}|${siteTimingId}|${changedSince}`;
 
       // The title is not part of loadKey/the cache, so it is always rendered from the current value.
       const titleHtml = tableTitle
@@ -1275,10 +1334,27 @@
 
       node.setAttribute("data-load-key", loadKey);
 
+      //All Pests without a Timing would pull every treatment for the site, so wait for a Timing.
+      //Not cached - picking a Timing changes the loadKey and loads the table.
+      if (showAllPests && !siteTimingId) {
+        node.innerHTML = `
+          <div style="padding:10px 12px; border:1px solid #e0a3ad; border-radius:4px; background:#fdecee; color:#b00020;">
+            <strong>All Pests needs a Timing.</strong> Pick a Timing in the Treatment Table options to load this table.
+          </div>
+        `;
+        continue;
+      }
+
       try {
         const url = new URL(API_BASE_URL);
         url.searchParams.set("guidelineId", guidelineId);
-        url.searchParams.set("pestId", pestId);
+
+        if (showAllPests) {
+          url.searchParams.set("showAllPests", "true");
+        } else {
+          url.searchParams.set("pestId", pestId);
+        }
+
         url.searchParams.set("siteId", siteId);
 
         //Optional - only sent when a timing is selected.
@@ -1312,7 +1388,8 @@
         node.__pesticideJson = json;
 
         const html = window.PesticideTableBuilder.renderTable(json, {
-          changedSince: changedSince
+          changedSince: changedSince,
+          groupByPest: showAllPests
         });
         node.innerHTML = html;
         placeTreatmentTableTitle(node, titleHtml);

@@ -142,6 +142,30 @@
   background: #ffffff;
 }
 
+/* "All Pests" tables: a header row before each pest's treatments (renderPestGroupHeader in pesticide-table-builder.js).
+   Darker than both the row stripes and the column header so each section start stands out. */
+.pesticide-table-wrapper tr.pest-group-row > td {
+  padding: 7px 8px;
+  background: #3b5368;
+  color: #ffffff;
+  border-top: 2px solid #6f6f6f;
+  border-bottom: 2px solid #6f6f6f;
+  text-align: left;
+}
+
+.pesticide-table-wrapper .pest-group-name {
+  font-weight: 700;
+  text-transform: uppercase; /* remove to show the pest name as stored, e.g. "Mullein plant bug" */
+  letter-spacing: 0.04em;
+}
+
+.pesticide-table-wrapper .pest-group-count {
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
 .pesticide-table-wrapper .edit-cell,
 .pesticide-table-wrapper .id-cell {
   padding: 6px;
@@ -297,6 +321,62 @@
 }
 .insert-treatment-btn:hover {
   background-color: #138496;
+}
+/* "Add Treatment" row inside the table (renderAddTreatmentRow in pesticide-table-builder.js):
+   after the last treatment in a single-pest table, or after each pest's treatments in All Pests mode.
+   Tinted like the editor bar so it reads as an editing tool, not part of the published table. */
+.pesticide-table-wrapper tr.add-treatment-row > td {
+  padding: 6px 8px;
+  background: #eef4fa;
+  border-top: 1px dashed #8fb0cf;
+  border-bottom: 1px solid #b5b5b5;
+  text-align: left;
+}
+
+.pesticide-table-wrapper .add-treatment-row .insert-treatment-btn,
+.pesticide-table-wrapper .add-treatment-empty .insert-treatment-btn {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+/* All Pests mode: "Add Treatment for New Pest" (last row of the table). Outlined instead of solid
+   so it reads as different from the per-pest Add buttons above it. */
+.add-new-pest-btn {
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  border: 2px solid #17a2b8;
+  border-radius: 5px;
+  background: #fff;
+  color: #117a8b;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.add-new-pest-btn:hover {
+  background: #e6f6f8;
+}
+
+.add-new-pest-btn:focus-visible {
+  outline: 2px solid #3a69c7;
+  outline-offset: 2px;
+}
+
+.pesticide-table-wrapper .add-new-pest-hint {
+  margin-left: 10px;
+  font-size: 12px;
+  color: #666;
+}
+
+/* The New Pest row closes off the last pest section with a slightly heavier top line */
+.pesticide-table-wrapper tr.add-new-pest-row > td {
+  border-top: 2px solid #8fb0cf;
+}
+
+/* Table with no treatments yet: the button sits under the "No pesticide rows found." message */
+.pesticide-table-wrapper .add-treatment-empty {
+  margin-top: 8px;
 }
 
 /* Edit / Remove / Restore stack full-width in the narrow Edit column */
@@ -467,6 +547,29 @@
   width: 1px;
   height: 16px;
   background: #b7c9db;
+}
+
+/* Which API the editor is using (renderApiEnvironmentBadge in pesticide-table-builder.js).
+   Live = red, because edits change the published data; Local = blue. */
+.treatment-api-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  cursor: help;
+}
+
+.treatment-api-badge.is-live {
+  background: #b3261e;
+}
+
+.treatment-api-badge.is-local {
+  background: #3a69c7;
 }
 
 .treatment-edit-bar__user {

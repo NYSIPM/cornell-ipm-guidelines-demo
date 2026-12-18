@@ -1,0 +1,7 @@
+---
+title: Covers
+order: 0
+---
+Cover pages for the print (PDF) version of this guide. Pages in this folder are
+editable in Decap but are not published on the website (Quarto skips folders
+whose names start with "_").

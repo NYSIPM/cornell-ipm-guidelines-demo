@@ -74,13 +74,30 @@ website:
           contents: "publications/tree-fruit/05-characteristics-of-crop-protectants-used-on-tree-fruits/*.qmd"
         - section: publications/tree-fruit/06-disease-management/index.qmd
           contents: "publications/tree-fruit/06-disease-management/*.qmd"
-        # 07-insect-and-mite-management, 08-weed-management,
-        # 09-wildlife-damage-management, 10-nutrient-management-of-apple-orchards:
-        # add here (same two lines) once each has an index.qmd. Keep chapter
-        # folders zero-padded (12-, not 1-2) so Decap's folder tree, which
-        # sorts names as text, lists them in order.
+        # Keep chapter folders zero-padded (07-, not 7-) so Decap's folder
+        # tree, which sorts names as text, lists them in order.
+        - section: publications/tree-fruit/07-insect-and-mite-management/index.qmd
+          contents: "publications/tree-fruit/07-insect-and-mite-management/*.qmd"
+        - section: publications/tree-fruit/08-weed-management/index.qmd
+          contents: "publications/tree-fruit/08-weed-management/*.qmd"
+        - section: publications/tree-fruit/09-wildlife-damage-management/index.qmd
+          contents: "publications/tree-fruit/09-wildlife-damage-management/*.qmd"
+        - section: publications/tree-fruit/10-nutrient-management-of-apple-orchards/index.qmd
+          contents: "publications/tree-fruit/10-nutrient-management-of-apple-orchards/*.qmd"
         - section: publications/tree-fruit/11-apples/index.qmd
           contents: "publications/tree-fruit/11-apples/*.qmd"
+        - section: publications/tree-fruit/12-pears/index.qmd
+          contents: "publications/tree-fruit/12-pears/*.qmd"
+        - section: publications/tree-fruit/13-cherries/index.qmd
+          contents: "publications/tree-fruit/13-cherries/*.qmd"
+        - section: publications/tree-fruit/14-peaches-and-nectarines/index.qmd
+          contents: "publications/tree-fruit/14-peaches-and-nectarines/*.qmd"
+        - section: publications/tree-fruit/15-apricots/index.qmd
+          contents: "publications/tree-fruit/15-apricots/*.qmd"
+        - section: publications/tree-fruit/16-plums-and-prunes/index.qmd
+          contents: "publications/tree-fruit/16-plums-and-prunes/*.qmd"
+        - section: publications/tree-fruit/17-appendices/index.qmd
+          contents: "publications/tree-fruit/17-appendices/*.qmd"
 
   # Site footer - also in each publication's _quarto.yml; keep in sync.
   page-footer:

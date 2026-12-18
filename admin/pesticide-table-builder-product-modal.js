@@ -631,6 +631,19 @@
                 return;
             }
 
+            //Bound here (once per modal) rather than in wireProductAiPicker, which re-binds on every open
+            const addAiBtn = e.target.closest(".product-ai-add-new-btn");
+            if (addAiBtn) {
+                await addNewActiveIngredient(modal, parseInt(addAiBtn.dataset.pesticideIndex, 10) || 0);
+                return;
+            }
+
+            const editAiBtn = e.target.closest(".product-ai-edit-btn");
+            if (editAiBtn) {
+                await editActiveIngredient(modal, parseInt(editAiBtn.dataset.activeIngredientId, 10) || 0);
+                return;
+            }
+
             const saveBtn = e.target.closest(".save-product-fields-btn");
             if (!saveBtn) return;
 
@@ -1031,6 +1044,14 @@
         //const list = modal.querySelector("#product-ai-selected-list");
         if (!list) return;
 
+        //Keep any percent the user typed but hasn't saved yet; otherwise redrawing the list resets it.
+        list.querySelectorAll("[data-ai-percent-id]").forEach(input => {
+            const id = Number(input.dataset.aiPercentId);
+            const ai = (modal.__selectedActiveIngredientsByPesticide?.[pesticideIndex] || [])
+                .find(x => Number(x.activeIngredientId) === id);
+            if (ai) ai.percentActiveIngredient = input.value;
+        });
+
         const selected = modal.__selectedActiveIngredientsByPesticide?.[pesticideIndex] || [];
         //const selected = modal.__selectedActiveIngredients || [];
 
@@ -1051,6 +1072,7 @@
                         style="float:right;">
                     Remove
                 </button>
+                ${renderEditActiveIngredientButton(ai, pesticideIndex, "margin-right:6px;")}
 
                 <div style="margin-top:6px;">
                 <label style="display:block; font-size:12px;">Percent Active Ingredient</label>
@@ -1102,7 +1124,9 @@
         .slice(0, 25);
 
         if (!matches.length) {
-        results.innerHTML = `<div style="font-size:12px; color:#666;">No active ingredients found.</div>`;
+        results.innerHTML = search
+            ? renderNoActiveIngredientMatch(modal, term, pesticideIndex)
+            : `<div style="font-size:12px; color:#666;">No active ingredients found.</div>`;
         return;
         }
 
@@ -1111,6 +1135,7 @@
             data-pesticide-index="${h().escapeHtml(pesticideIndex)}"
             data-active-ingredient-id="${h().escapeHtml(ai.activeIngredientId)}"
             style="border:1px solid #ddd; padding:6px; margin-bottom:6px; cursor:pointer; background:#fff;">
+            ${renderEditActiveIngredientButton(ai, pesticideIndex)}
             <strong>${h().escapeHtml(ai.name || "")}</strong>
             <div style="font-size:12px; color:#666;">
             AI: ${h().escapeHtml(ai.activeIngredientId)}
@@ -1119,6 +1144,125 @@
         `).join("");
     }
 
+
+    //Empty search result: offer to create the Active Ingredient (added 12-8-2026).
+    //If the name already exists but is selected on this pesticide, say so instead of offering a duplicate.
+    function renderNoActiveIngredientMatch(modal, term, pesticideIndex) {
+        const name = String(term || "").trim();
+        const existing = window.ActiveIngredientModal?.findExistingByName(name);
+
+        if (existing) {
+            return `
+                <div style="font-size:12px; color:#666;">
+                    "${h().escapeHtml(existing.name)}" is already selected for this pesticide.
+                </div>`;
+        }
+
+        if (!window.ActiveIngredientModal) {
+            return `<div style="font-size:12px; color:#666;">No active ingredients found.</div>`;
+        }
+
+        return `
+            <div style="font-size:12px; color:#666; padding:4px;">
+                <div style="margin-bottom:8px;">
+                    No active ingredient named "<strong>${h().escapeHtml(name)}</strong>" exists.
+                    If it is new, you can add it.
+                </div>
+                <button type="button"
+                    class="ptb-btn-secondary product-ai-add-new-btn"
+                    data-pesticide-index="${h().escapeHtml(pesticideIndex)}">
+                    + Add New Active Ingredient
+                </button>
+            </div>`;
+    }
+
+    async function addNewActiveIngredient(modal, pesticideIndex) {
+        const search = modal.querySelector(`.product-ai-search[data-pesticide-index="${pesticideIndex}"]`);
+
+        const ai = await window.ActiveIngredientModal.open({ initialName: search?.value || "" });
+        if (!ai) return;
+
+        //The product modal may have been closed or re-rendered while the AI modal was open
+        if (modal.style.display === "none") return;
+
+        const selected = modal.__selectedActiveIngredientsByPesticide[pesticideIndex] =
+            modal.__selectedActiveIngredientsByPesticide[pesticideIndex] || [];
+
+        if (!selected.some(x => Number(x.activeIngredientId) === Number(ai.activeIngredientId))) {
+            selected.push({ ...ai, percentActiveIngredient: 0 });
+            selected.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        }
+
+        if (search) search.value = "";
+
+        renderSelectedActiveIngredients(modal, pesticideIndex);
+        renderAvailableActiveIngredients(modal, "", pesticideIndex);
+        syncCommonNamePreview(modal, pesticideIndex);
+
+        modal.querySelector(
+            `.pesticide-editor-block[data-pesticide-index="${pesticideIndex}"] [data-ai-percent-id="${ai.activeIngredientId}"]`
+        )?.focus();
+    }
+
+    //Edit button for an Active Ingredient (search results and selected list). Added 12-8-2026
+    function renderEditActiveIngredientButton(ai, pesticideIndex, extraStyle = "") {
+        if (!window.ActiveIngredientModal) return "";
+        return `
+            <button type="button"
+                class="ptb-btn-secondary product-ai-edit-btn"
+                data-pesticide-index="${h().escapeHtml(pesticideIndex)}"
+                data-active-ingredient-id="${h().escapeHtml(ai.activeIngredientId)}"
+                title="Edit this active ingredient in the database"
+                style="float:right; ${extraStyle}">
+                Edit
+            </button>`;
+    }
+
+    //Edits the Active Ingredient record itself (saved right away by the AI modal).
+    //Here we only refresh what this modal shows; the pesticide is still saved with Save Product.
+    async function editActiveIngredient(modal, activeIngredientId) {
+        if (!activeIngredientId) return;
+
+        const all = await ensureActiveIngredientOptions();
+        const fromCache = all.find(x => Number(x.activeIngredientId) === activeIngredientId);
+        const fromSelected = Object.values(modal.__selectedActiveIngredientsByPesticide || {})
+            .flat()
+            .find(x => Number(x.activeIngredientId) === activeIngredientId);
+
+        if (!fromCache && !fromSelected) return;
+
+        //Cache wins, but fill any missing type sub-objects (insecticide/fungicide/herbicide) from the
+        //pesticide's copy, so the modal doesn't show them unchecked and save them as removed.
+        const current = { ...(fromSelected || {}), ...(fromCache || {}) };
+        ["activeIngredientInsecticide", "activeIngredientFungicide", "activeIngredientHerbicide"].forEach(key => {
+            if (current[key] == null && fromSelected?.[key] != null) current[key] = fromSelected[key];
+        });
+        delete current.percentActiveIngredient;
+
+        const updated = await window.ActiveIngredientModal.open({ activeIngredient: current });
+        if (!updated || modal.style.display === "none") return;
+
+        const byPesticide = modal.__selectedActiveIngredientsByPesticide || {};
+
+        Object.keys(byPesticide).forEach(key => {
+            const pesticideIndex = Number(key);
+
+            //Capture typed percents before swapping in the updated AI details
+            renderSelectedActiveIngredients(modal, pesticideIndex);
+
+            byPesticide[key] = (byPesticide[key] || [])
+                .map(ai => Number(ai.activeIngredientId) === activeIngredientId
+                    ? { ...ai, ...updated, percentActiveIngredient: ai.percentActiveIngredient }
+                    : ai)
+                .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+
+            const search = modal.querySelector(`.product-ai-search[data-pesticide-index="${pesticideIndex}"]`);
+
+            renderSelectedActiveIngredients(modal, pesticideIndex);
+            renderAvailableActiveIngredients(modal, search?.value || "", pesticideIndex);
+            syncCommonNamePreview(modal, pesticideIndex);
+        });
+    }
 
     //Add 5-1-2026
     function wireProductAiPicker(modal) {
@@ -1134,6 +1278,9 @@
         });
 
         modal.addEventListener("click", async function (e) {
+            //The Edit button sits inside the option; its click is handled in ensureProductModal, not as a selection
+            if (e.target.closest(".product-ai-edit-btn")) return;
+
             const option = e.target.closest(".product-ai-option");
             if (option) {
             const pesticideIndex = parseInt(option.dataset.pesticideIndex, 10) || 0;
@@ -1151,7 +1298,7 @@
             const alreadySelected = selected.some(x => Number(x.activeIngredientId) === id);
 
             if (!alreadySelected) {
-                selected.push(ai);
+                selected.push({ ...ai }); //Copy, so per-pesticide fields (percent) don't write into the shared cache
                 selected.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
             }
 
