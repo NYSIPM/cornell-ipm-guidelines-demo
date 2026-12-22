@@ -1,0 +1,5 @@
+---
+title: 1.2 Practicing IPM
+order: 2
+---
+In an IPM program, it is important to accurately identify the pests (vertebrates, diseases, insects, and weeds) and assess pestabundance. See the listing (at the end of this publication) of laboratories atCornell that do pest and disease diagnosis and soil and tissue analysis forassistance in maintaining crop health and nutrition. It is important to haveknowledge of the biology and ecology of the pest(s) attacking the crop and thefactors that can influence pest infestations. An understanding of the influenceof factors such as weather and natural enemies on pest abundance will aid thechoice of management tactics. IPM programs stress suppression of insect anddisease populations to levels that do not cause economic damage, rather thantotal eradication of a pest. In the case of insect pests, it may be importantto have at least some pests present to ensure that natural enemies will remainin the crop to suppress subsequent infestations.

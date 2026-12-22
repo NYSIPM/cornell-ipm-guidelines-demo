@@ -1,0 +1,41 @@
+---
+title: 1.4 IPM Tactics
+order: 4
+---
+An important aim of an IPM strategy is to integrate theavailable pest management options. Some pests are endemic and usually requirepesticide treatment, applied either preventively or in response to thresholdnumbers during the season. However, the incidence of these pests and the needfor pesticides can often be reduced through a combination of control tacticsdescribed below. 
+
+## 1.4.1 Pest-Resistant Varieties
+
+If available, insect and disease resistant or tolerantvarieties or rootstocks can reduce losses to pests. Using these varieties canbe one of the simplest methods of reducing costly management procedures andnegative environmental impacts during the growing season.
+
+## 1.4.2 Cultural and Physical Controls
+
+Remove overwintering sites, such as cull piles, mummies,suckers and damaged trees, and alternate hosts, to minimize damage by insectsand diseases.
+
+Use techniques that expose pests to natural enemies orenvironmental stress, or that make the crop less susceptible to insects ordiseases.
+
+Ensure vigorous crop growth through proper nutrition andweed control to avoid stress that may predispose crops to attack by insects,diseases, or physiological disorders.
+
+If irrigating, manage irrigation schedules to avoid longperiods of high relative humidity, which encourage diseases to develop.
+
+Avoid planting trees into areas of known, high pestpressure.
+
+Orient orchards to provide maximum air drainage andcirculation.
+
+## 1.4.3 Biological Control
+
+Conserve natural enemies of insect and mite pests by only using biopesticides as define by the US EPA (<https://www.epa.gov/pesticides/biopesticides>).As much as possible, use pesticides that are most selective to specific pests and least disruptive to beneficial organisms. 
+
+Make use of “seeding” releases of predator mites if practical; refer to IPM Pub. 215, *[Achieving Biological Control of European Red Mite in Northeast Apples: An Implementation Guide for Growers](http://hdl.handle.net/1813/43090).* 
+
+## 1.4.4 Chemical Control
+
+Only use pesticides if pestpressure, monitoring, economic thresholds, or disease forecasts indicate aneed. 
+
+Choose pesticides according to efficacy, previous usepatterns, the incidence of resistance, and the impact on the environment andnatural enemies.
+
+Ensure full and uniform spray coverage by using recommendedspray rates and accurately calibrated equipment that targets key crop locationsthat need to be protected. 
+
+*(adapted from M.Hoffmann, C. Petzoldt, and A. Frodsham)*
+
+For more information, consult the Fruit IPM website at: [cals.cornell.edu/new-york-state-integrated-pest-management/outreach-education/ipm-areas/fruit-ipm](https://cals.cornell.edu/new-york-state-integrated-pest-management/outreach-education/ipm-areas/fruit-ipm)

@@ -1,14 +1,20 @@
 ---
 title: 11 Apples
 order: 0
+listing:
+  id: chapter-contents
+  contents: "*.qmd"
+  type: table
+  fields:
+    - title
+  field-display-names:
+    title: Contents
+  sort: order
+  sort-ui: false
+  filter-ui: false
+  table-striped: false
+  table-hover: true
 ---
-1. [Silver Tip](1-silver-tip.qmd)
-2. [Green Tip](2-green-tip.qmd)
-3. Half-Inch Green
-4. Tight Cluster
-5. Pink
-6. Bloom
-7. Petal Fall
-8. Additional Summer
-9. Postharvest
-10. Control of Storage Disorders
+
+::: {#chapter-contents}
+:::

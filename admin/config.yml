@@ -213,9 +213,9 @@ collections:
         widget: "select"
         options:
           - {label: "(Top level - Tree Fruit overview page only)", value: "/"}
-          # Print-only (PDF) cover pages. The leading "_" keeps Quarto from
-          # publishing anything in this folder to the website.
-          - {label: "Covers (print only, not on website)", value: "_covers"}
+          # Front Cover + Back Cover. Each holds both printed sides, split by a
+          # Page Break. Shown first/last in the website sidebar (root _quarto.yml).
+          - {label: "Covers (Front Cover, Back Cover)", value: "covers"}
           - {label: "0 Organization of this Publication", value: "00-organization-of-this-publication"}
           - {label: "1 Integrated Crop and Pest Management", value: "01-integrated-crop-and-pest-management"}
           - {label: "2 Organic Tree Fruit Production in New York State", value: "02-organic-tree-fruit-production-in-new-york-state"}

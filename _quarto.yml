@@ -58,8 +58,9 @@ website:
       style: docked
       collapse-level: 1
       contents:
-        - text: "Overview"
-          href: publications/tree-fruit/index.qmd
+        # Covers: Front Cover is the first page, Back Cover the last (bottom of this list).
+        - href: publications/tree-fruit/covers/front-cover.qmd
+        - href: publications/tree-fruit/index.qmd
         - section: publications/tree-fruit/00-organization-of-this-publication/index.qmd
           contents: "publications/tree-fruit/00-organization-of-this-publication/*.qmd"
         - section: publications/tree-fruit/01-integrated-crop-and-pest-management/index.qmd
@@ -98,6 +99,7 @@ website:
           contents: "publications/tree-fruit/16-plums-and-prunes/*.qmd"
         - section: publications/tree-fruit/17-appendices/index.qmd
           contents: "publications/tree-fruit/17-appendices/*.qmd"
+        - href: publications/tree-fruit/covers/back-cover.qmd
 
   # Site footer - also in each publication's _quarto.yml; keep in sync.
   page-footer:
@@ -115,6 +117,8 @@ format:
       - assets/css/public-treatment-builder.css
       # Centres content next to the Tree Fruit sidebar (sidebar pages only).
       - assets/css/guide-sidebar-layout.css
+      # Tree Fruit Table of Contents (publications/tree-fruit/index.qmd).
+      - assets/css/tree-fruit-toc.css
     theme: cosmo
     html-math-method: katex
     toc: true

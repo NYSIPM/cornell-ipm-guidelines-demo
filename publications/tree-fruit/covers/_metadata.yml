@@ -1,0 +1,11 @@
+# Applies to every page in this folder (Front Cover, Back Cover).
+# The page title ("Front Cover" / "Back Cover") is only a label for Decap, the
+# sidebar and the browser tab - it is not shown as a heading on the page.
+# What readers see starts with the page's own content (e.g. the book title).
+title-block-style: none
+# "none" still leaves a plain <h1> with the title, so hide that header too.
+# include-before-body (not include-in-header / include-after-body) because the root
+# _quarto.yml already sets those two, and this would replace them on these pages.
+include-before-body:
+  text: |
+    <style>#title-block-header { display: none; }</style>

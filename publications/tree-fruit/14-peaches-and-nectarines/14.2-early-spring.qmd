@@ -1,0 +1,5 @@
+---
+title: 14.2 Early Spring
+order: 2
+---
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="15" siteTimingId="48" showAllPests="true" changedSince="" >}}

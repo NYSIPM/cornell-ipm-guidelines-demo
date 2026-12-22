@@ -1,0 +1,5 @@
+---
+title: 13.9 Autumn
+order: 9
+---
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="13" siteTimingId="33" showAllPests="true" changedSince="" >}}

@@ -1,0 +1,5 @@
+---
+title: 14.5 Petal Fall
+order: 5
+---
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="15" siteTimingId="24" showAllPests="true" changedSince="" >}}

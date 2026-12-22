@@ -1,0 +1,5 @@
+---
+title: 14.3 Pink
+order: 3
+---
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="13" siteTimingId="29" showAllPests="true" changedSince="" >}}

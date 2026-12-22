@@ -1,0 +1,41 @@
+---
+title: Front Cover
+order: 1
+---
+# 2027 Cornell Pest Management Guidelines for Commercial Tree Fruit Production
+
+![Rows of Apple Trees with a ladder in the foreground](/publications/tree-fruit/images/tf-2026titleimage.jpg "Apple Trees")
+
+Additional information available at the Cornell fruit homepage: [www.fruit.cornell.edu](http://www.fruit.cornell.edu)
+
+*These guidelines are not a substitute for pesticide labeling. Always read and understand the product label before using any pesticide.* 
+
+{{< pagebreak >}}
+
+## Authors
+
+* Anna Wallis (Cornell IPM Program, Highland, NY; *Editor, integrated pest management*)
+* Lailiang Cheng (Section of Horticulture, Ithaca, NY; *nutrient management*)
+* Kerik Cox (Section of Plant Pathology and Plant-Microbe Biology, Geneva, NY; *disease management, characteristics of crop protectants, general pest management*)
+* Paul Curtis (Department of Natural Resources, Ithaca, NY; *wildlife damage control*)
+* Amara Dunn (Cornell IPM Program, Geneva, NY; *biological control*)
+* Michael Helms, (Cornell IPM Pesticide Safety Education Program, Ithaca, NY; *pesticide information*)
+* Monique Rivera (Department of Entomology, Geneva, NY; *Insect and mite management, characteristics of crop protectants, general pest management*)
+* Terence Robinson (Section of Horticulture, Geneva, NY; *growth regulators, nutrient management*)
+* Lynn Sosnoskie (Section of Horticulture, Geneva, NY; *weed management*)
+
+## Special Appreciation
+
+Special appreciation is extended to Arthur Agnello, Julie Carroll, Robin Bellinder, Deborah Breth, David Kain, and Andrew Landers for their contributions to this publication. Additionally, the authors acknowledge the helpful assistance of the research staff of Cornell University at Geneva and Ithaca, as well as county fruit extension specialists and educators in preparing these guidelines.
+
+## Disclaimer
+
+Every effort has been made to provide correct, complete, and up-to-date pest management information for New York State at the time this publication was released for printing (2026). Changes in pesticide registrations, regulations, and guidelines occurring after publication are available in county Cornell Cooperative Extension offices or from the Cornell IPM Pesticide Safety Education Program ([psep.cce.cornell.edu).](https://psep.cce.cornell.edu/)
+
+Trade names used in this publication are for convenience only. No endorsement of products is intended, nor is criticism of unnamed products implied.
+
+These guidelines are not a substitute for pesticide labeling. Always read and understand the product label before using any pesticide.
+
+The guidelines in this bulletin reflect the current (and past) authors’ best effort to interpret a complex body of scientific research, and to translate this into practical management options. Following the guidance provided in this bulletin does not assure compliance with any applicable law, rule, regulation or standard, or the achievement of particular discharge levels from agricultural land.
+
+**Cover photo:**  *Anna Wallis, NYSIPM*.

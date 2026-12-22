@@ -1,0 +1,67 @@
+<%
+// Table of Contents (index.qmd). The listing hands over every chapter page
+// (<folder>/index.qmd) and every page inside a chapter folder. This groups them:
+// one entry per chapter folder, its pages nested under it.
+//   - The Front Cover (covers/front-cover.qmd) comes first.
+//   - Chapters are in folder-name order (00-, 01-, ... 17-); the rest of "covers"
+//     (the Back Cover) sorts last.
+//   - Pages inside a chapter are in their `order:` value (then title).
+// Titles already carry their numbers ("6 Disease Management", "6.1 Apple Scab..."),
+// so nothing is numbered here.
+const chapters = {};
+const first = [];
+
+for (const item of items) {
+  // outputHref ("publications/tree-fruit/06-disease-management/index.html") rather than
+  // path, which on Windows has backslashes and still ends in .qmd.
+  const parts = String(item.outputHref || item.path || "").replace(/\\/g, "/").split("/");
+  const file = parts.pop();
+  const folder = parts.pop() || "";
+  if (folder === "covers" && /^front-cover\.(html|qmd)$/.test(file)) {
+    first.push(item);
+    continue;
+  }
+  if (!chapters[folder]) chapters[folder] = { folder, index: null, pages: [] };
+  if (/^index\.(html|qmd)$/.test(file)) chapters[folder].index = item;
+  else chapters[folder].pages.push(item);
+}
+
+const byOrder = (a, b) =>
+  (Number(a.order) || 0) - (Number(b.order) || 0) ||
+  String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true });
+
+const list = Object.values(chapters).sort((a, b) =>
+  a.folder.localeCompare(b.folder, undefined, { numeric: true }));
+%>
+<%
+// One flat list of rows, in reading order: { item, page } where page = true for a
+// page inside a chapter (indented), false for a cover or a chapter.
+const rows = first.map(item => ({ item, page: false }));
+for (const chapter of list) {
+  const pages = chapter.pages.sort(byOrder);
+  if (chapter.index) {
+    rows.push({ item: chapter.index, page: false });
+    pages.forEach(item => rows.push({ item, page: true }));
+  } else {
+    // Covers have no index page: each cover is its own top-level row.
+    pages.forEach(item => rows.push({ item, page: false }));
+  }
+}
+%>
+<%
+// Same markup as Quarto's built-in table listing (the chapter pages'
+// #chapter-contents), so it gets the identical look from the site's styles.
+// Only addition: .tf-toc-page rows are indented (assets/css/tree-fruit-toc.css).
+// No indentation on the HTML lines below: the output is read again as Markdown,
+// and a line indented 4+ spaces would turn into a code block.
+%>
+<table class="quarto-listing-table table table-hover tf-toc">
+<thead><tr><th>Contents</th></tr></thead>
+<tbody class="list">
+<% for (const row of rows) { %>
+<tr class="<%= row.page ? "tf-toc-page" : "tf-toc-chapter" %>" onclick="window.location=this.querySelector('a').getAttribute('href'); return false;" style="cursor:pointer;">
+<td><a href="<%- row.item.path %>" class="title listing-title"><%= row.item.title %></a></td>
+</tr>
+<% } %>
+</tbody>
+</table>

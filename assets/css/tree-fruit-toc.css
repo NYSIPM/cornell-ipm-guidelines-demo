@@ -1,0 +1,7 @@
+/* Tree Fruit Table of Contents (publications/tree-fruit/index.qmd, built by toc-list.ejs).
+   The table itself uses Quarto's listing-table classes, so it looks the same as the
+   chapter pages' contents tables. The only addition: a chapter's pages are indented
+   under it. */
+.tf-toc tr.tf-toc-page > td {
+    padding-left: 2rem;
+}

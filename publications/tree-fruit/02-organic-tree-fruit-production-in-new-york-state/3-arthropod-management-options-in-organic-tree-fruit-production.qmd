@@ -1,0 +1,14 @@
+---
+title: 2.3 Arthropod Management Options in Organic Tree Fruit Production
+order: 3
+---
+Although not as effective as their conventional counterparts, organically acceptable control options for insects and mites have improved in recent years and more products are being developed as the number of growers interested in organic production increases. Biopesticides may offer some useful new alternatives for arthropod management in organic apple production in future years, even in regions with high pest population pressure such as New York. Traditional efforts rely on the most well known representatives of this class of insecticides: Bacillus thuringiensis, azadirachtin, and pyrethrin. However, others have been registered and are being evaluated for efficacy in various crop systems, and some of them may ultimately prove effective against selected orchards pests typically found in this region. Along with more familiar active ingredients such as Beauveria bassiana and Metarhizium brunneum, there are several new products being tested that contain extracts of, e.g., Chromobacterium subtsugae and Burkholderia spp. More products are under development, but have yet to be thoroughly evaluated in apple systems. An inspection of the product options designated with the section symbol "§" for each arthropod pest listed in these Guidelines can provide an overview of some of the most effective products available as organic management options; a provisional program covering the major arthropod groups might take the following form:
+
+
+- Mites [tight cluster] – highly refined mineral oil
+- Obliquebanded leafroller [bloom, summer cover sprays] - Bacillus thuringiensis/B.t.
+- Internal-feeding Lepidoptera (codling moth, oriental fruit moth, lesser appleworm) [petal fall + summer cover sprays] – mating disruption; spinosad, B.t.; granulosis virus; Chromobacterium subtsugae
+- Plum curculio [petal fall, 1st cover] – kaolin clay; pyrethrin; entomopathogenic nematodes
+- Aphids, leafhoppers [midsummer] – azadirachtin; insecticidal soap
+- San Jose scale [midsummer] – pyrethrin; Burkholderia
+- Apple maggot [mid-July through August] – spinosad; pyrethrin
