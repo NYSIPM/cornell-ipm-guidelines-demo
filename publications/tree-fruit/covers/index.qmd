@@ -1,0 +1,21 @@
+---
+title: Covers
+order: 0
+# Note for editors only - draft keeps Quarto from publishing this page.
+draft: true
+---
+The guide's two covers. Each has two printed sides, split by a Page Break
+(the "Page Break" button in the editor):
+
+- **Front Cover** - outside, Page Break, inside
+- **Back Cover** - inside, Page Break, outside
+
+The Page Break starts a new page in the PDF and shows nothing on the website.
+On the website, Front Cover is the first page in the sidebar and Back Cover the last.
+
+The Title ("Front Cover" / "Back Cover") is only a label - it is not shown as a
+heading on the page. Readers see the headings in the body:
+
+- Front Cover: the book title is the one `#` heading.
+- Back Cover: "Safety and Reference Information" is the one `#` heading, at the
+  top. Each section under it (laundering tips, emergency numbers, ...) is a `##`.

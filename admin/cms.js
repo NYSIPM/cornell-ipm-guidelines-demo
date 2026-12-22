@@ -1247,6 +1247,23 @@
     }
   });
 
+  //"Page Break" button: writes Quarto's built-in {{< pagebreak >}} on its own line.
+  //Starts a new page in the PDF and shows nothing on the website. Used in the
+  //covers (covers/front-cover.qmd, covers/back-cover.qmd) to split the two printed sides.
+  CMS.registerEditorComponent({
+    id: "pagebreak",
+    label: "Page Break",
+    fields: [],
+    pattern: /^{{<\s*pagebreak\s*>}}$/,
+    fromBlock: () => ({}),
+    toBlock: () => "{{< pagebreak >}}",
+    toPreview: () => `
+      <div style="margin:1.5em 0;border-top:2px dashed #999;text-align:center;line-height:0;">
+        <span style="background:#fff;padding:0 8px;color:#777;font-size:12px;">Page break (PDF only)</span>
+      </div>
+    `
+  });
+
   startPreviewHydrationLoop();
 
   function startPreviewHydrationLoop() {

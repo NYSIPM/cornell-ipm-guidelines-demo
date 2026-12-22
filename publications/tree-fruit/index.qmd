@@ -1,22 +1,23 @@
 ---
-title: Cornell Pest Management Guidelines for Commercial Tree Fruit Production
+title: Table of Contents
 order: 0
+# Built automatically from the chapter folders - nothing to update here when
+# pages or chapters are added in Decap. Every chapter's index.qmd (its title)
+# is listed, with the pages in that folder under it, sorted by `order:`.
+# Grouping/layout is in toc-list.ejs. The Front Cover is listed first and the
+# Back Cover last.
+listing:
+  id: table-of-contents
+  contents:
+    - "*/*.qmd"
+  template: toc-list.ejs
+  # Everything on one page. Quarto splits listings into pages of 50 by default
+  # (the 1, 2, 3 buttons); this is set far above the number of pages in the guide.
+  page-size: 10000
+  fields:
+    - title
+    - order
 ---
-1. [Integrated Crop and Pest Management](01-integrated-crop-and-pest-management/index.qmd)
-2. [Organic Tree Fruit Production in New York State](02-organic-tree-fruit-production-in-new-york-state/index.qmd)
-3. [Pesticide Information](03-pesticide-information/index.qmd)
-4. [Sprayer Information](04-sprayer-information/index.qmd)
-5. [Characteristics of Crop Protectants Used on Tree Fruits](05-characteristics-of-crop-protectants-used-on-tree-fruits/index.qmd)
-6. [Disease Management](06-disease-management/index.qmd)
-7. [Insect and Mite Management](07-insect-and-mite-management/index.qmd)
-8. [Weed Management](08-weed-management/index.qmd)
-9. [Wildlife Damage Management](09-wildlife-damage-management/index.qmd)
-10. [Nutrient Management of Apple Orchards](10-nutrient-management-of-apple-orchards/index.qmd)
-11. [Apples](11-apples/index.qmd)
-12. [Pears](12-pears/index.qmd)
-13. [Cherries](13-cherries/index.qmd)
-14. [Peaches and Nectarines](14-peaches-and-nectarines/index.qmd)
-15. [Apricots](15-apricots/index.qmd)
-16. [Plums and Prunes](16-plums-and-prunes/index.qmd)
-17. [Appendices](17-appendices/index.qmd)
-18. Tips for Laundering Pesticide-Contaminated Clothing
+
+::: {#table-of-contents}
+:::

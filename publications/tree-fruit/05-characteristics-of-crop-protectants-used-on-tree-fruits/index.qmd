@@ -1,12 +1,20 @@
 ---
 title: 5 Characteristics of Crop Protectants Used on Tree Fruits
 order: 0
+listing:
+  id: chapter-contents
+  contents: "*.qmd"
+  type: table
+  fields:
+    - title
+  field-display-names:
+    title: Contents
+  sort: order
+  sort-ui: false
+  filter-ui: false
+  table-striped: false
+  table-hover: true
 ---
 
-- [5.1 Cross Reference of Chemical vs. Trade Names of Pesticides](1-cross-reference-of-chemical-vs-trade-names-of-pesticides.qmd)
-- [5.2 Fungicides](2-fungicides.qmd)
-- [5.3 Bactericides (Antibiotics)](3-bactericides-antibiotics.qmd)
-- [5.4 Other Materials (Defense Inducers, Plant Growth Regulators, and Biopesticides)](4-other-materials-defense-inducers-plant-growth-regulators-and-biopesticides.qmd)
-- [5.5 Insecticides](5-insecticides.qmd)
-- [5.6 Acaricides](6-acaricides.qmd)
-- [5.7 Fumigants and Nematicides for Tree Fruits](7-fumigants-and-nematicides-for-tree-fruits.qmd)
+::: {#chapter-contents}
+:::

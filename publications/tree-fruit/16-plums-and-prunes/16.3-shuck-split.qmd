@@ -1,0 +1,5 @@
+---
+title: 16.3 Shuck Split
+order: 3
+---
+{{< pesticide-table title="" guidelineId="1" pestId="" siteId="17" siteTimingId="37" showAllPests="true" changedSince="" >}}

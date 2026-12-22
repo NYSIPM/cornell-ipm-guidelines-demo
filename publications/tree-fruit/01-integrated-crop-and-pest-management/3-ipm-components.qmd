@@ -1,0 +1,25 @@
+---
+title: 1.3 IPM Components
+order: 3
+---
+## 1.3.1 Monitoring (Scouting)
+
+Scouting includesdetecting, identifying, and determining the level of pest populations on atimely basis. Insect traps can often be used to detect pests and identify timeswhen scouting should be intensified or control measures should be taken.Monitoring individual orchard blocks throughout the season is the mosteffective way of assessing the insect, disease, and weed situation and,therefore, the need for chemical treatment in that block. Scientifically based,accurate, and efficient monitoring methods are available for many pests onfruit crops in New York. Brief descriptions of the recommended techniques aregiven in this manual.
+
+## 1.3.2 Forecasting
+
+Weather data and other information helps predict whenspecific pests will most likely occur. Weather-based pest forecast models fordiseases and insects of many crops have been developed in New York. Thisinformation will be referred to for the pests that have such models available.Weather forecasts are available through the NYS IPM Program’s Network forEnvironment and Weather Awareness (NEWA) on a daily basis.
+
+Access to a computer network to obtain weather, regionalinsect, and disease forecasts is useful but not essential. NEWA providesautomated local weather information and the results of pest forecasts on adaily basis. Access NEWA online at [www.newa.cornell.edu](http://www.newa.cornell.edu).Simple weather recording equipment such as thermometers, hygrometers, and raingauges placed in orchards will assist the prediction of pest outbreaks.Information on the potential for pest outbreaks generally can also be obtainedfrom local Cooperative Extension offices, newsletters, and regional cropadvisors.
+
+## 1.3.3 Thresholds
+
+Use thresholds to determine when pest populations havereached a level that could cause economic damage. Thresholds have beenscientifically determined by Cornell researchers. Following the thresholdsindicated in this manual has reduced pesticide use by as much as 50%, savingsignificant money for growers. The term *suggested action threshold* is usedin this publication to denote situations in which the decision to spray or towithhold a spray can be made primarily on the basis of a properly timed visualinspection of the orchard. Where appropriate, this information has beenincluded to serve as a guideline for determining the importance of a givenpest’s occurrence. Good judgment should be exercised in applying the generaladvice to individual orchard situations, and potential problems should beanticipated to avoid pest outbreaks and pesticide waste. The suggestedthresholds are not always exact; nonetheless, they represent the bestguidelines available to the commercial grower concerned with effective andefficient management of tree fruit pests. For more detailed information on anyaspect of these recommendations, consult your local Cornell CooperativeExtension educator.
+
+## 1.3.4 Management Tactics
+
+Appropriate managementtactics to control pests include cultural, biological, and physical controls,as well as chemical controls when needed. Taking advantage of some of thesimple and relatively inexpensive pest management advice offered in this manualcan result in significant savings to growers both in terms of pesticide use andcrop loss. Often a thoughtful preventive measure taken before the pest is aproblem can result in significant savings of crop-rescue treatment dollarslater in the season. 
+
+## 1.3.5 Recordkeeping
+
+Records kept from year toyear on pest occurrence in orchards can be valuable tools for avoiding pests inthe future.
